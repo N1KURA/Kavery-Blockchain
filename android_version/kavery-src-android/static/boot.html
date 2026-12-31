@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; font-src 'self' data:; base-uri 'none'; object-src 'none'">
+<title>Kavery · загрузка</title>
+<style>
+:root {
+--bg: #0b0b0d; --bg2: #111114; --panel: #151518; --panel2: #1c1c21;
+--border: #26262c; --border2: #34343c;
+--text: #f0ede6; --dim: #a8a294; --faint: #6e695e;
+--accent: #f2c14e; --gold: #f2c14e; --green: #4cbf7c; --red: #e5604f;
+--mono: ui-monospace, "SF Mono", Consolas, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text);
+font: 15px/1.6 -apple-system, "Segoe UI", Roboto, sans-serif; }
+/* v1.5.14.6: загрузочный экран — ОТДЕЛЬНАЯ страница /boot; показывается
+   только при первом открытии сессии, по готовности ведёт на /dash */
+#boot { position: fixed; inset: 0; display: flex; flex-direction: column;
+align-items: center; justify-content: center; gap: 14px; text-align: center;
+padding: 20px; }
+#boot img { width: 88px; height: 88px; border-radius: 20px;
+filter: drop-shadow(0 8px 28px rgba(242,193,78,.28)); }
+#boot .t { font-size: 22px; font-weight: 700; letter-spacing: .5px;
+line-height: 1.25; }
+#boot .t .lab { display: block; color: var(--faint); font-weight: 500;
+font-size: 11px; text-transform: uppercase; letter-spacing: 2.5px;
+margin-top: 3px; }
+#boot .spin { width: 22px; height: 22px; border-radius: 50%;
+border: 2px solid rgba(242,193,78,.25); border-top-color: var(--gold);
+animation: kvspin 1s linear infinite; margin-top: 4px; }
+@keyframes kvspin { to { transform: rotate(360deg); } }
+#boot .st { color: var(--dim); font-size: 13px; font-family: var(--mono);
+min-height: 20px; max-width: 30ch; }
+#boot .track { width: min(320px, 72vw); height: 8px; background: var(--bg2);
+border: 1px solid var(--border); border-radius: 5px; overflow: hidden; }
+#boot .fill { height: 100%; width: 0%;
+background: linear-gradient(90deg, rgba(242,193,78,.55), var(--gold));
+transition: width .5s ease; }
+</style>
+</head>
+<body>
+<div id="boot">
+<img src="data:image/png;base64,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" alt="Kavery" aria-hidden="true">
+<div class="t">Kavery<span class="lab">N1KURA LAB</span></div>
+<div class="spin"></div>
+<div class="st" id="boot-st">узел просыпается…</div>
+<div class="track"><div class="fill" id="boot-bar"></div></div>
+</div>
+<script>
+/* Уже загружались в этой сессии — экран не показываем, сразу дашборд */
+try{if(sessionStorage.getItem("kv-booted")){location.replace("/dash");}}catch(e){}
+(function(){
+const st=document.getElementById("boot-st"),bar=document.getElementById("boot-bar");
+let last=0;try{last=Number(localStorage.getItem("kv-chain-loaded-at")||0)||0;}catch(e){}
+const stale=!last||Date.now()-last>48*3600*1000;
+const MIN=stale?40000:15000;
+const t0=Date.now();
+async function tick(){
+const ms=Date.now()-t0;
+bar.style.width=Math.min(100,ms/MIN*100).toFixed(1)+"%";
+let s=null;
+try{s=await fetch("/api/stats").then((x)=>x.json());}catch(e){}
+if(s){
+const h=s.height||0,peers=(s.peers||[]).length;
+if(h>0){try{localStorage.setItem("kv-chain-loaded-at",String(Date.now()));}catch(e){}}
+if(h===0&&peers===0)st.textContent="связываемся с сетью…";
+else if(h===0)st.textContent="сеть найдена — забираем цепь…";
+else st.textContent="сверяем цепь: блок "+Number(h).toLocaleString("ru-RU")+(peers?" · пиров "+peers:"");
+}else{
+st.textContent="узел просыпается…";
+}
+if(ms>=MIN)done();
+}
+function done(){try{sessionStorage.setItem("kv-booted","1");}catch(e){}location.replace("/dash");}
+tick();const iv=setInterval(tick,1000);setTimeout(()=>{clearInterval(iv);done();},MIN+1000);
+})();
+</script>
+</body>
+</html>

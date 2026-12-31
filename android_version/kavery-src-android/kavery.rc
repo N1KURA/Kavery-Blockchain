@@ -1,0 +1,35 @@
+// Ресурсы kavery.exe (v1.5.7): логотип и сведения о программе.
+//
+// ВАЖНО (bugfix v1.5.3): файл остаётся в UTF-8, а build.rs вызывает
+// windres с флагом «--codepage 65001» (вход в UTF-8). Без этого флага
+// windres читает кириллицу как Latin-1 и вшивает кракозябры
+// («Ð·ÐµÐ» Ð±Ð»Ð¾ÐºÑ‡ÐµÐ¹Ð½Ð°») в FileDescription «Подробностей» exe.
+// llvm-rc не знает словесных констант — только числа:
+// VOS_NT_WINDOWS32 = 0x00040004, VFT_APP = 0x00000001.
+1 ICON "kavery.ico"
+
+1 VERSIONINFO
+FILEVERSION     1,5,14,1
+PRODUCTVERSION  1,5,14,1
+FILEOS          0x00040004L
+FILETYPE          0x00000001L
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "CompanyName",      "N1KURA LAB"
+      VALUE "FileDescription",  "Kavery — узел блокчейна и панель запуска"
+      VALUE "FileVersion",      "1.5.14.1"
+      VALUE "InternalName",     "kavery"
+      VALUE "LegalCopyright",   "N1KURA LAB · MIT"
+      VALUE "OriginalFilename", "kavery.exe"
+      VALUE "ProductName",      "Kavery"
+      VALUE "ProductVersion",   "1.5.14.1"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x409, 0x04B0
+  END
+END

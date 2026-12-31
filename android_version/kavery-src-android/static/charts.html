@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' http://*:7000; img-src 'self' data:; font-src 'self' data:; base-uri 'none'; object-src 'none'">
+<title>Графики сети · Kavery · N1KURA LAB</title>
+<script>
+if (window.self !== window.top) { document.documentElement.classList.add("kv-embed"); }
+</script>
+
+<style>
+:root {
+--bg: #0b0b0d; --bg2: #111114; --panel: #151518; --panel2: #1c1c21;
+--border: #26262c; --border2: #34343c;
+--text: #f0ede6; --dim: #a8a294; --faint: #6e695e;
+--accent: #f2c14e; --gold: #f2c14e; --green: #4cbf7c; --red: #e5604f;
+--mono: ui-monospace, "SF Mono", Consolas, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+font: 15px/1.6 -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.mono { font-family: var(--mono); font-size: 12px; }
+.muted { color: var(--dim); }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+.topbar { border-bottom: 1px solid var(--border); background: rgba(11,11,13,.9);
+position: sticky; top: 0; backdrop-filter: blur(8px); z-index: 10; }
+.topbar-in { display: flex; align-items: center; gap: 22px; height: 60px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .5px; }
+.brand svg { display: block; }
+.brand .lab { color: var(--faint); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; }
+.hero { padding: 40px 0 24px;
+background: radial-gradient(1000px 300px at 20% -10%, rgba(242,193,78,.13), transparent 60%),
+radial-gradient(800px 260px at 90% -20%, rgba(242,193,78,.10), transparent 60%); }
+.hero .over { color: var(--gold); text-transform: uppercase; letter-spacing: 2px; font-size: 11.5px; font-weight: 600; }
+h1 { font-size: 30px; line-height: 1.2; margin: 10px 0 6px; letter-spacing: .3px; }
+.live { display: inline-flex; align-items: center; gap: 8px; color: var(--dim); font-size: 13px; }
+.live .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green);
+box-shadow: 0 0 8px rgba(76,191,124,.8); animation: pulse 1.6s infinite; }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 24px 0 8px; }
+.stat { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 13px 15px; }
+.stat .k { color: var(--faint); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
+.stat .v { font-size: 23px; font-weight: 700; font-family: var(--mono); margin-top: 3px; }
+.stat .s { color: var(--dim); font-size: 11.5px; font-family: var(--mono); margin-top: 2px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 18px; }
+@media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+.panel { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; }
+.panel.wide { grid-column: 1 / -1; }
+.panel h2 { font-size: 15px; margin: 0 0 4px; letter-spacing: .3px; }
+.panel h2 .n { color: var(--gold); font-family: var(--mono); font-size: 12px; margin-right: 7px; }
+.panel .sub { color: var(--faint); font-size: 12px; margin: 0 0 12px; }
+canvas { display: block; width: 100%; height: 200px; }
+#cv-height { height: 240px; }
+#cv-feed { height: 190px; }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 10px; color: var(--dim); font-size: 12px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.feed { overflow: auto; max-height: 340px; }
+.feed table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.feed th { text-align: left; color: var(--faint); font-weight: 600; padding: 7px 8px;
+border-bottom: 1px solid var(--border2); font-size: 10.5px; text-transform: uppercase; letter-spacing: 1px;
+position: sticky; top: 0; background: var(--panel); }
+.feed td { padding: 7px 8px; border-bottom: 1px solid var(--border); font-family: var(--mono); font-size: 12px; }
+.feed tr.new td { animation: flash 1.8s ease-out; }
+@keyframes flash { 0% { background: rgba(76,191,124,.16); } 100% { background: transparent; } }
+.h-val { color: var(--accent); font-weight: 700; }
+.econ { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.econ .stat .v { font-size: 18px; }
+.bar { height: 10px; border-radius: 6px; background: var(--bg2); border: 1px solid var(--border);
+overflow: hidden; margin-top: 10px; }
+.bar > div { height: 100%; background: linear-gradient(90deg, #f2c14e, #f2c14e); width: 0%; transition: width .8s; }
+footer { border-top: 1px solid var(--border); margin-top: 34px; padding: 22px 0 40px;
+color: var(--faint); font-size: 12.5px; }
+html.kv-embed .topbar { display: none !important; }
+html.kv-embed body { padding-top: 0; }
+html, body { overflow-x: clip; max-width: 100%; }
+img, svg { max-width: 100%; }
+.wrap { padding: 0 14px; }
+.topbar-in { gap: 10px; height: 54px; }
+.brand { min-width: 0; white-space: nowrap; overflow: hidden; }
+.brand .lab { font-size: 10.5px; letter-spacing: 1.2px; overflow: hidden; text-overflow: ellipsis; }
+.verchip { font-family: var(--mono); font-size: 10.5px; color: var(--gold); white-space: nowrap;
+border: 1px solid rgba(242,193,78,.35); border-radius: 10px; padding: 1px 8px; flex: none; }
+.menu { margin-left: auto; position: relative; flex: none; }
+.mbtn { background: var(--panel2); border: 1px solid var(--border2); color: var(--text);
+font: 600 13px/1 -apple-system, "Segoe UI", Roboto, sans-serif;
+padding: 8px 12px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+.mbtn:hover { border-color: var(--gold); color: var(--gold); }
+.mdrop { display: none; position: absolute; right: 0; top: calc(100% + 8px); min-width: 200px;
+background: var(--panel2); border: 1px solid var(--border2); border-radius: 12px;
+padding: 8px; box-shadow: 0 16px 44px rgba(0,0,0,.55); z-index: 60; }
+.mdrop.open { display: grid; gap: 2px; }
+.mdrop a { display: block; color: var(--dim); font-size: 14px; padding: 10px 12px;
+border-radius: 8px; text-decoration: none; }
+.mdrop a:hover { background: var(--bg2); color: var(--gold); text-decoration: none; }
+.mdrop a.cur { color: var(--gold); }
+.hero h1, h1 { font-size: clamp(21px, 5.5vw, 27px); }
+@media (max-width: 640px) {
+.hero { padding: 26px 0 16px; }
+section { padding: 20px 0; }
+.stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.stat { padding: 10px 12px; }
+.stat .v { font-size: clamp(16px, 4.6vw, 22px); }
+table { font-size: 12px; }
+th, td { padding: 6px 7px; }
+.kv { grid-template-columns: minmax(0, 1fr); }
+.kv > div { padding: 2px 0; border-bottom: none; font-size: 13px; }
+.kv > div:nth-child(odd) { margin-top: 8px; }
+.kv > div:nth-child(even) { padding-left: 2px; }
+.navrow { flex-wrap: wrap; gap: 8px; }
+}
+.grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+@media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+.feed-tbl th:nth-child(3), .feed-tbl td:nth-child(3) { display: none; }
+.econ { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.ntx { margin-top: 2px; }
+.ntx .r { display: flex; gap: 10px; align-items: baseline; padding: 7px 0; border-top: 1px solid var(--border);
+font-family: var(--mono); font-size: 12px; }
+.ntx a { color: var(--gold); }
+.ntx .d { color: var(--dim); flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ntx .a { color: var(--faint); }
+</style>
+</head>
+<body>
+<div class="topbar">
+<div class="wrap topbar-in">
+<div class="brand">
+<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAMAAABg3Am1AAAA/1BMVEX+2Vj+2GD+75776un44Jz+px/74Gb7sVX/99j8rh7+qRT/74z++KX++c3/AAD/7FH/+dT/f3//wzn/xTIA//+/v/+q////AP//VQD8qh/pv5T//z//4T0AAAD+lwT+pwv/uBf+xyf/1TP/5E//wx3//v3/20P/83H++o7//wD/7WX+pBv+pRT/qgD//a3+tiv/vz///3//fwD/vCH+11L/jgL+mxL/yTb70o362rb//s/9qTD//67+pij8wjX+2lEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADZe8HaAAAAQHRSTlOgYmcSHqoaHV4b2JfQpAHyzQJ9kwEEAwEDWgwE/wDt9/v7/fz9BPn9/AH8rNED+lUEAwL4dO7R0A0O/E4DdVbJ/2qXOwAAAlhJREFUeNrNllt7mkAQhndBPESNTdNzO7gLLAeTGEVBjdr+/3/V2QWBBTzkqp07Hr535pth3JXAO4P8Y0AsD+8CpDrq3gwcIjANA5HlTYBAWX8UBgSRrrgKPBwyuYtBOgCL6CIgMKM5nocz13UwfGJilQtALg9Q76Oec8enAu57ZwAp778Vei7Dc/6cuidNN6L/QeqrAPe4QrD7ZgUlx/yFIZTLwFY6jQpiZ47flF4zxFiG4MAE0f3sMH2hzwHGMgCbnxCzbmlgjJQh91TAY1l4DDunjaZx4FsjDGelIXYKb7P+jALdEhhjRDrDIDg17OUVPE62+IZQom/ncD43JELkNy4LePwRv7S55s5vDViCEQbhCAf+lU7csgNvg+aBbrCPJjCbBcEQB76jvpNPaIOLAV0iH5qA2k/XHSqJ4ynzO+kxN9cGyPm7viGkCc4Jmhe0mO5rDaATPx+P2p0vazT/iW6K2daAn0DdfH249CJ3B50xNj0DLGD9K9vO1Uq+5XRhkhWbltEEnFKOeS0wV1Mt2oBMrfIicHcFqMol0LkCUF6INcCe2rbdBnxkWj4EnjNxHpcATGg/KaAaew0YwGMGnF5LQNPb3zXgBV6rcgnsdCAd6L+4CHpPVQt1wOrVf6IxwP65CnQrT9YAU9YPgSiG3tFu9pDY6R49Ry0H2QugrwLYKuAusY8/4D5uP4wjRPZpBUgSaV5mOnfcxzGYxzQpKliZm0sXivRl2QkCqZ0eBXyLr15ZCrFwSqWbK5eibKULPV1++drNXMfR7ff0/YP6lP/Vf42W+AvSpw8ncsm+nQAAAABJRU5ErkJggg==" width="26" height="26" alt="Kavery" style="flex:none" aria-hidden="true">
+<span>Kavery <span class="lab">· N1KURA LAB</span></span>
+</div>
+<span class="verchip" title="версия приложения">1.5.14.6</span><div class="menu"><button class="mbtn" id="mbtn" type="button">☰ Разделы</button><div class="mdrop" id="mdrop"><a href="/">Обозреватель</a><a href="/dash">Дашборд</a><a href="/charts" class="cur">Графики</a><a href="/balances">Балансы</a><a href="/wallet" class="wallet-link" style="display:none">Кошелёк</a><a href="/download">Скачать</a><a href="/info">Инфо</a></div></div>
+<script>
+(function(){
+var b=document.getElementById("mbtn"),d=document.getElementById("mdrop");
+if(b&&d){
+b.addEventListener("click",function(e){e.stopPropagation();d.classList.toggle("open");});
+document.addEventListener("click",function(e){if(!d.contains(e.target))d.classList.remove("open");});
+}
+try{
+if(window.isSecureContext&&/^(localhost|127\.0\.0\.1|\[::1\]|::1|0\.0\.0\.0)$/.test(location.hostname))
+document.querySelectorAll(".wallet-link").forEach(function(el){el.style.display="";});
+}catch(e){}
+})();
+</script>
+</div>
+</div>
+<div class="wrap">
+<div class="hero">
+<div class="over">Наблюдение за сетью в реальном времени</div>
+<h1>Графики цепи Kavery</h1>
+<span class="live"><span class="dot"></span><span id="live-note">подключение к узлу…</span></span>
+<div class="stats">
+<div class="stat"><div class="k">Высота цепи</div><div class="v" id="s-height">—</div><div class="s" id="s-rate">—</div></div>
+<div class="stat"><div class="k">Транзакций в цепи</div><div class="v" id="s-txs">—</div><div class="s">переводов всего</div></div>
+<div class="stat"><div class="k">Средний интервал</div><div class="v" id="s-gap">—</div><div class="s">по последним блокам</div></div>
+<div class="stat"><div class="k">Валидаторы в сети</div><div class="v" id="s-vals">—</div><div class="s" id="s-vals-sub">—</div></div>
+<div class="stat"><div class="k">Мемпул узла</div><div class="v" id="s-mempool">—</div><div class="s">в очереди на вашем узле</div></div>
+<div class="stat"><div class="k">Пиры узла</div><div class="v" id="s-peers">—</div><div class="s">P2P-соединения</div></div>
+</div>
+</div>
+<div class="grid">
+<div class="panel wide">
+<h2><span class="n">01</span>Рост цепи — высота во времени</h2>
+<p class="sub">Каждая точка — блок. Пока страница открыта, линия продолжается: видно, как сеть кладёт блоки вживую.</p>
+<canvas id="cv-height"></canvas>
+</div>
+<div class="panel">
+<h2><span class="n">02</span>Интервал между блоками</h2>
+<p class="sub">Секунды между соседними блоками. Горизонтальная линия — среднее.</p>
+<canvas id="cv-gap"></canvas>
+</div>
+<div class="panel">
+<h2><span class="n">03</span>Транзакций в блоках</h2>
+<p class="sub">Число переводов в каждом из последних блоков.</p>
+<canvas id="cv-txs"></canvas>
+</div>
+<div class="panel">
+<h2><span class="n">04</span>Кто скрепляет блоки</h2>
+<p class="sub">Распределение блоков по валидаторам за последние 200 блоков.</p>
+<canvas id="cv-props" style="height:230px"></canvas>
+</div>
+<div class="panel">
+<h2><span class="n">05</span>Экономика эмиссии</h2>
+<p class="sub">Награда за скрепление блока — единственный способ появления монет.</p>
+<div class="econ">
+<div class="stat"><div class="k">Выпущено</div><div class="v" id="e-issued">—</div><div class="s" id="e-issued-sub">KERY</div></div>
+<div class="stat"><div class="k">Осталось добыть</div><div class="v" id="e-remaining">—</div><div class="s">KERY</div></div>
+<div class="stat"><div class="k">Награда за блок</div><div class="v" id="e-reward">—</div><div class="s" id="e-epoch">—</div></div>
+<div class="stat"><div class="k">Осталось блоков</div><div class="v" id="e-blocks">—</div><div class="s">до конца эмиссии</div></div>
+<div class="stat"><div class="k">Следующий халвинг</div><div class="v" id="e-halving">—</div><div class="s" id="e-halving-eta">—</div></div>
+</div>
+<div class="bar"><div id="e-progress"></div></div>
+<div class="legend"><span>полоса — доля выпущенного от 21 000 000 KERY</span></div>
+</div>
+<div class="panel wide">
+<h2><span class="n">06</span>Лента цепи — новые блоки вживую</h2>
+<p class="sub">Строки подсвечиваются в момент, когда блок приходит с сети. Номер блока — ссылка на его страницу.</p>
+<div class="feed">
+<table class="feed-tbl">
+<thead><tr><th style="width:90px">Высота</th><th>Хэш</th><th>Предложитель</th><th style="width:90px">Tx</th><th style="width:150px">Время</th></tr></thead>
+<tbody id="feed-body"><tr><td colspan="5" class="muted">ожидание блоков…</td></tr></tbody>
+</table>
+</div>
+</div>
+<div class="panel wide">
+<h2><span class="n">07</span>Транзакции сети — последние</h2>
+<p class="sub">Переводы и сообщения ВСЕХ участников из последних 200 блоков. Мемпул узла видит только
+ваши отправки (валидаторы не дозваниваются до узла в устройстве) — чужие появляются сразу после блока.</p>
+<div class="ntx" id="nettx"></div>
+</div>
+</div>
+<footer>© N1KURA LAB · блокчейн Kavery · <a href="/">обозреватель сети</a> · <a href="/balances">балансы</a></footer>
+</div>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const fmtNum = (n) => n.toLocaleString("ru-RU");
+const fmtKERY = (nit) => (nit / 1e6).toLocaleString("ru-RU",
+{ minimumFractionDigits: 0, maximumFractionDigits: 6 });
+const short = (h) => h ? h.slice(0, 12) + "…" + h.slice(-8) : "—";
+// v1.5.13: kvServNickMerge — словарь ников цепи (@ник вместо 0x-адресов):
+// локальный узел + сервер сети (свежесинхронизированный узел не имеет
+// старых ников — окно чекпоинтов). Сид — из localStorage "kv-chain-nicks-serv"
+// (общий с кошельком), локальные записи узла сильнее серверных.
+let kvNickByAddr = {};
+try { kvNickByAddr = JSON.parse(localStorage.getItem("kv-chain-nicks-serv") || "{}") || {}; } catch (e) { kvNickByAddr = {}; }
+async function kvLoadProfiles() {
+try {
+const r = await fetch("/api/profiles").then((x) => x.json());
+const m = {};
+for (const [n, v] of Object.entries(r.profiles || {})) m[v.addr] = n;
+try {
+const st = await fetch("/api/stats").then((x) => x.json());
+if (st && st.server_api) {
+const sr = await fetch("http://" + st.server_api + "/api/profiles").then((x) => x.json());
+for (const [n, v] of Object.entries((sr && sr.profiles) || {})) if (!m[v.addr]) m[v.addr] = n;
+}
+} catch (e2) {   }
+for (const [a, n] of Object.entries(kvNickByAddr)) if (!m[a]) m[a] = n;
+kvNickByAddr = m;
+try { localStorage.setItem("kv-chain-nicks-serv", JSON.stringify(m)); } catch (e3) {   }
+} catch (e) {   }
+}
+setInterval(kvLoadProfiles, 30000);
+function kvA(s) { const k = kvNickByAddr[s]; return k ? "@" + k : short(s); }
+const fmtTime = (ms) => new Date(ms).toLocaleTimeString("ru-RU");
+const PALETTE = ["#f2c14e", "#f2c14e", "#4cbf7c", "#e5604f", "#9d7bff", "#4ecfd4", "#e0895a", "#7fd07f", "#d76fbf", "#a8a294"];
+let blocks = [];
+let seenHeights = {};
+let heightSeries = [];
+let liveHeight = 0;
+function kndTx(k) { return k === "Message" ? "чат" : k === "Transfer" ? "перевод" : (k || "tx"); }
+function netTxs(blocks, limit) {
+const out = [];
+for (const b of blocks || []) {
+for (const t of b.transactions || []) {
+out.push({ t, h: b.header && b.header.height, ts: b.header && b.header.timestamp });
+if (out.length >= limit) return out;
+}
+}
+return out;
+}
+async function api(path) {
+const res = await fetch(path);
+const data = await res.json().catch(() => ({ error: "узел недоступен" }));
+if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+return data;
+}
+function prepCanvas(cv) {
+const dpr = window.devicePixelRatio || 1;
+const w = cv.clientWidth || cv.parentElement.clientWidth || 600;
+const h = cv.clientHeight || 200;
+if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+cv.width = Math.round(w * dpr);
+cv.height = Math.round(h * dpr);
+}
+const ctx = cv.getContext("2d");
+ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+ctx.clearRect(0, 0, w, h);
+return [ctx, w, h];
+}
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function lineChart(cv, series, opts) {
+const [ctx, W, H] = prepCanvas(cv);
+const padL = 46, padR = 10, padT = 12, padB = 22;
+const all = series.flatMap((s) => s.points);
+if (!all.length) return empty(ctx, W, H);
+let x0 = Math.min(...all.map((p) => p.x)), x1 = Math.max(...all.map((p) => p.x));
+let y0 = opts.yMin != null ? opts.yMin : Math.min(...all.map((p) => p.y));
+let y1 = Math.max(...all.map((p) => p.y));
+if (x1 === x0) x1 = x0 + 1;
+if (y1 === y0) y1 = y0 + 1;
+if (opts.yMin == null) y0 -= (y1 - y0) * 0.08;
+y1 += (y1 - y0) * 0.08;
+const X = (x) => padL + ((x - x0) / (x1 - x0)) * (W - padL - padR);
+const Y = (y) => H - padB - ((y - y0) / (y1 - y0)) * (H - padT - padB);
+ctx.font = "10px " + css("--mono");
+ctx.textAlign = "right"; ctx.textBaseline = "middle";
+const steps = 4;
+for (let i = 0; i <= steps; i++) {
+const y = y0 + ((y1 - y0) * i) / steps;
+ctx.strokeStyle = "rgba(42,58,94,.45)";
+ctx.beginPath(); ctx.moveTo(padL, Y(y)); ctx.lineTo(W - padR, Y(y)); ctx.stroke();
+ctx.fillStyle = css("--faint");
+ctx.fillText(opts.fmtY ? opts.fmtY(y) : Math.round(y), padL - 6, Y(y));
+}
+ctx.textAlign = "center"; ctx.textBaseline = "top";
+for (let i = 0; i <= 4; i++) {
+const x = x0 + ((x1 - x0) * i) / 4;
+ctx.fillStyle = css("--faint");
+ctx.fillText(opts.fmtX ? opts.fmtX(x) : Math.round(x), X(x), H - padB + 6);
+}
+for (const s of series) {
+if (s.points.length < 2) continue;
+ctx.strokeStyle = s.color; ctx.lineWidth = 1.8; ctx.lineJoin = "round";
+ctx.beginPath();
+s.points.forEach((p, i) => (i ? ctx.lineTo(X(p.x), Y(p.y)) : ctx.moveTo(X(p.x), Y(p.y))));
+ctx.stroke();
+if (s.fill) {
+ctx.lineTo(X(s.points[s.points.length - 1].x), H - padB);
+ctx.lineTo(X(s.points[0].x), H - padB);
+ctx.closePath();
+ctx.fillStyle = s.fill;
+ctx.fill();
+}
+}
+if (opts.avgLine != null) {
+ctx.setLineDash([5, 4]);
+ctx.strokeStyle = css("--gold"); ctx.lineWidth = 1.2;
+ctx.beginPath(); ctx.moveTo(padL, Y(opts.avgLine)); ctx.lineTo(W - padR, Y(opts.avgLine)); ctx.stroke();
+ctx.setLineDash([]);
+}
+}
+function barChart(cv, values, opts) {
+const [ctx, W, H] = prepCanvas(cv);
+const padL = 36, padR = 10, padT = 12, padB = 20;
+const n = values.length;
+if (!n) return empty(ctx, W, H);
+const max = Math.max(...values, opts.max != null ? opts.max : 0) || 1;
+const bw = (W - padL - padR) / n;
+ctx.font = "10px " + css("--mono");
+for (let i = 0; i <= 3; i++) {
+const y = (max * i) / 3;
+const py = H - padB - (y / max) * (H - padT - padB);
+ctx.strokeStyle = "rgba(42,58,94,.45)";
+ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(W - padR, py); ctx.stroke();
+ctx.fillStyle = css("--faint"); ctx.textAlign = "right"; ctx.textBaseline = "middle";
+ctx.fillText(opts.fmtY ? opts.fmtY(y) : Math.round(y), padL - 5, py);
+}
+values.forEach((v, i) => {
+const h = (v / max) * (H - padT - padB);
+const x = padL + i * bw + bw * 0.15;
+const w = bw * 0.7;
+const grad = ctx.createLinearGradient(0, H - padB - h, 0, H - padB);
+grad.addColorStop(0, opts.color || css("--accent"));
+grad.addColorStop(1, "rgba(242,193,78,.15)");
+ctx.fillStyle = v > 0 ? grad : "rgba(42,58,94,.5)";
+ctx.fillRect(x, H - padB - h, w, Math.max(h, v > 0 ? 2 : 1));
+});
+return { padL, padB, bw };
+}
+function hbarChart(cv, rows) {
+const [ctx, W, H] = prepCanvas(cv);
+if (!rows.length) return empty(ctx, W, H);
+const rowH = Math.min(34, Math.floor((H - 8) / rows.length));
+const labelW = Math.min(190, Math.floor(W * 0.34));
+const max = Math.max(...rows.map((r) => r.v)) || 1;
+ctx.font = "11px " + css("--mono");
+rows.forEach((r, i) => {
+const y = 6 + i * rowH;
+const barW = W - labelW - 60;
+ctx.fillStyle = css("--dim");
+ctx.textAlign = "left"; ctx.textBaseline = "middle";
+ctx.fillText(r.label, 4, y + rowH / 2 - 2);
+const w = Math.max(3, (r.v / max) * barW);
+ctx.fillStyle = r.color;
+ctx.globalAlpha = 0.85;
+roundRect(ctx, labelW, y + rowH / 2 - 5, w, 10, 4);
+ctx.fill();
+ctx.globalAlpha = 1;
+ctx.fillStyle = css("--text");
+ctx.textAlign = "left";
+ctx.fillText(r.v + " бл.", labelW + w + 8, y + rowH / 2 - 2);
+});
+}
+function roundRect(ctx, x, y, w, h, r) {
+ctx.beginPath();
+ctx.moveTo(x + r, y);
+ctx.arcTo(x + w, y, x + w, y + h, r);
+ctx.arcTo(x + w, y + h, x, y + h, r);
+ctx.arcTo(x, y + h, x, y, r);
+ctx.arcTo(x, y, x + w, y, r);
+ctx.closePath();
+}
+function empty(ctx, W, H) {
+ctx.fillStyle = css("--faint");
+ctx.font = "12px " + css("--mono");
+ctx.textAlign = "center"; ctx.textBaseline = "middle";
+ctx.fillText("данных пока нет — ждём блоки", W / 2, H / 2);
+}
+function feedRow(blk, isNew) {
+const tr = document.createElement("tr");
+if (isNew) tr.className = "new";
+const tdH = document.createElement("td");
+tdH.className = "h-val";
+const a = document.createElement("a");
+a.href = "/block?h=" + blk.header.height;
+a.textContent = fmtNum(blk.header.height);
+a.addEventListener("click", (ev) => ev.stopPropagation());
+tdH.appendChild(a);
+const tdHash = document.createElement("td");
+tdHash.textContent = short(blk.hash);
+const tdP = document.createElement("td");
+const pa = document.createElement("a");
+pa.href = "/address?a=" + encodeURIComponent(blk.header.proposer);
+pa.textContent = kvA(blk.header.proposer);
+tdP.appendChild(pa);
+const tdT = document.createElement("td");
+tdT.textContent = blk.transactions.length;
+const tdW = document.createElement("td");
+tdW.textContent = fmtTime(blk.header.timestamp);
+tr.append(tdH, tdHash, tdP, tdT, tdW);
+return tr;
+}
+async function tick() {
+let s, c;
+try {
+[s, c] = await Promise.all([api("/api/stats"), api("/api/chain?tail=200")]);
+} catch (e) {
+$("live-note").textContent = "узел недоступен — повторю через 3 с";
+return;
+}
+$("live-note").textContent = "обновлено " + new Date().toLocaleTimeString("ru-RU");
+blocks = c.blocks.slice().sort((a, b) => a.header.height - b.header.height);
+const totalTxs = blocks.reduce((acc, b) => acc + b.transactions.length, 0);
+const gaps = [];
+for (let i = 1; i < blocks.length; i++) {
+const g = (blocks[i].header.timestamp - blocks[i - 1].header.timestamp) / 1000;
+if (g >= 0 && g < 3600) gaps.push(g);
+}
+const avgGap = gaps.length ? gaps.reduce((a, b) => a + b, 0) / gaps.length : 0;
+$("s-height").textContent = fmtNum(s.height);
+$("s-txs").textContent = fmtNum(totalTxs);
+$("s-gap").textContent = avgGap ? avgGap.toFixed(1) + " с" : "—";
+$("s-vals").textContent = (s.validators_online ?? 0) + " / " + (s.validators?.length ?? 0);
+$("s-vals-sub").textContent = "в сети / всего";
+$("s-mempool").textContent = s.mempool_size;
+$("s-peers").textContent = s.peers.length;
+if (liveHeight) {
+const grew = s.height - liveHeight;
+if (grew > 0) $("s-rate").textContent = "+" + fmtNum(grew) + " блоков с прошлого тика";
+}
+liveHeight = s.height;
+heightSeries = blocks.map((b) => ({ t: b.header.timestamp, h: b.header.height }));
+lineChart($("cv-height"),
+[{ points: heightSeries.map((p) => ({ x: p.t, y: p.h })),
+color: css("--accent"), fill: "rgba(242,193,78,.08)" }],
+{ fmtX: (t) => fmtTime(t), fmtY: (y) => fmtNum(Math.round(y)) });
+const gapPts = gaps.map((g, i) => ({ x: i, y: g }));
+lineChart($("cv-gap"),
+[{ points: gapPts, color: css("--green") }],
+{ fmtX: () => "", fmtY: (y) => y.toFixed(0) + "с", avgLine: avgGap || null });
+barChart($("cv-txs"), blocks.slice(-60).map((b) => b.transactions.length),
+{ color: css("--gold") });
+const counts = {};
+for (const b of blocks) counts[b.header.proposer] = (counts[b.header.proposer] || 0) + 1;
+const rows = Object.entries(counts)
+.map(([addr, v], i) => ({ label: kvA(addr), v, color: PALETTE[i % PALETTE.length] }))
+.sort((a, b) => b.v - a.v);
+hbarChart($("cv-props"), rows);
+const ec = s.economy || {};
+if (ec.issued_nit != null) {
+$("e-issued").textContent = fmtKERY(ec.issued_nit);
+$("e-issued-sub").textContent = "из " + fmtNum(ec.max_supply_nit / 1e6) + " KERY";
+$("e-remaining").textContent = fmtKERY(ec.remaining_nit);
+$("e-reward").textContent = ec.reward_next_block_kery + " KERY";
+$("e-epoch").textContent = ec.epoch < ec.halvings_total
+? "эпоха " + (ec.epoch + 1) + " из " + ec.halvings_total : "эмиссия завершена";
+$("e-blocks").textContent = fmtNum(ec.emission_end_height - ec.height);
+if (ec.next_halving_height != null) {
+$("e-halving").textContent = "№" + fmtNum(ec.next_halving_height);
+const days = (ec.blocks_to_next_halving * 8 / 86400).toFixed(0);
+$("e-halving-eta").textContent = "через " + fmtNum(ec.blocks_to_next_halving) + " бл. (≈" + days + " дн.)";
+} else {
+$("e-halving").textContent = "—";
+$("e-halving-eta").textContent = "халвингов больше нет";
+}
+$("e-progress").style.width =
+(100 * ec.issued_nit / ec.max_supply_nit).toFixed(4) + "%";
+}
+const tb = $("feed-body");
+const first = tb.firstElementChild && tb.firstElementChild.dataset.h;
+const newest = blocks.slice(-25).reverse();
+if (first == null || String(newest[0].header.height) !== first) {
+tb.textContent = "";
+for (const b of newest) {
+const isNew = !seenHeights[b.header.height];
+seenHeights[b.header.height] = 1;
+tb.appendChild(feedRow(b, isNew));
+}
+}
+const ftx = netTxs(c.blocks, 6);
+$("nettx").innerHTML = ftx.map((x) => `<div class="r">
+<a href="/tx?id=${x.t.id}">${x.t.id.slice(0, 10)}…</a>
+<span class="d">${kndTx(x.t.kind)} · ${kvA(x.t.from)} → ${kvA(x.t.to)}${Number(x.t.amount) ? " · " + fmtKERY(x.t.amount) + " KERY" : ""}</span>
+<span class="a">блок ${fmtNum(x.h)} · ${fmtTime(x.ts)}</span>
+</div>`).join("")
+|| '<div class="muted">в хвосте цепи транзакций нет</div>';
+}
+kvLoadProfiles();
+tick();
+setInterval(tick, 3000);
+window.addEventListener("resize", tick);
+</script>
+</body>
+</html>

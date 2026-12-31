@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; font-src 'self' data:; base-uri 'none'; object-src 'none'">
+<title>Инфо · Kavery · N1KURA LAB</title>
+<script>
+if (window.self !== window.top) { document.documentElement.classList.add("kv-embed"); }
+</script>
+
+<style>
+:root {
+--bg: #0b0b0d; --bg2: #111114; --panel: #151518; --panel2: #1c1c21;
+--border: #26262c; --border2: #34343c;
+--text: #f0ede6; --dim: #a8a294; --faint: #6e695e;
+--accent: #f2c14e; --gold: #f2c14e; --green: #4cbf7c; --red: #e5604f;
+--mono: ui-monospace, "SF Mono", Consolas, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+font: 15px/1.6 -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.mono { font-family: var(--mono); font-size: 12.5px; }
+.muted { color: var(--dim); }
+.wrap { max-width: 900px; margin: 0 auto; padding: 0 20px; }
+.topbar { border-bottom: 1px solid var(--border); background: rgba(11,11,13,.9);
+position: sticky; top: 0; backdrop-filter: blur(8px); z-index: 10; }
+.topbar-in { max-width: 900px; margin: 0 auto; padding: 0 20px; display: flex; align-items: center; gap: 18px; height: 60px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+.brand .lab { color: var(--faint); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; }
+h1 { font-size: 28px; margin: 36px 0 8px; }
+.lead { color: var(--dim); margin: 0 0 24px; }
+section { padding: 26px 0; border-top: 1px solid var(--border); }
+h2 { font-size: 19px; margin: 0 0 10px; }
+h2 .n { color: var(--gold); font-family: var(--mono); font-size: 13px; margin-right: 8px; }
+p { margin: 0 0 12px; }
+ul, ol { margin: 0 0 12px; padding-left: 22px; color: var(--dim); }
+li { margin: 6px 0; }
+li b { color: var(--text); }
+.panel { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; margin: 14px 0; }
+.tech { color: var(--faint); font-size: 12px; font-family: var(--mono); margin-top: 4px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 700px) { .two { grid-template-columns: 1fr; } }
+.kv { display: grid; grid-template-columns: 240px 1fr; }
+.kv > div { padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; }
+.kv > div:nth-child(odd) { color: var(--faint); }
+.kv > div:nth-last-child(-n+2) { border-bottom: none; }
+footer { border-top: 1px solid var(--border); margin-top: 30px; padding-top: 20px; color: var(--faint); font-size: 12.5px; }
+html.kv-embed .topbar { display: none !important; }
+html.kv-embed body { padding-top: 0; }
+html, body { overflow-x: clip; max-width: 100%; }
+img, svg { max-width: 100%; }
+.wrap { padding: 0 14px; }
+.topbar-in { gap: 10px; height: 54px; }
+.brand { min-width: 0; white-space: nowrap; overflow: hidden; }
+.brand .lab { font-size: 10.5px; letter-spacing: 1.2px; overflow: hidden; text-overflow: ellipsis; }
+.verchip { font-family: var(--mono); font-size: 10.5px; color: var(--gold); white-space: nowrap;
+border: 1px solid rgba(242,193,78,.35); border-radius: 10px; padding: 1px 8px; flex: none; }
+.menu { margin-left: auto; position: relative; flex: none; }
+.mbtn { background: var(--panel2); border: 1px solid var(--border2); color: var(--text);
+font: 600 13px/1 -apple-system, "Segoe UI", Roboto, sans-serif;
+padding: 8px 12px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+.mbtn:hover { border-color: var(--gold); color: var(--gold); }
+.mdrop { display: none; position: absolute; right: 0; top: calc(100% + 8px); min-width: 200px;
+background: var(--panel2); border: 1px solid var(--border2); border-radius: 12px;
+padding: 8px; box-shadow: 0 16px 44px rgba(0,0,0,.55); z-index: 60; }
+.mdrop.open { display: grid; gap: 2px; }
+.mdrop a { display: block; color: var(--dim); font-size: 14px; padding: 10px 12px;
+border-radius: 8px; text-decoration: none; }
+.mdrop a:hover { background: var(--bg2); color: var(--gold); text-decoration: none; }
+.mdrop a.cur { color: var(--gold); }
+.hero h1, h1 { font-size: clamp(21px, 5.5vw, 27px); }
+@media (max-width: 640px) {
+.hero { padding: 26px 0 16px; }
+section { padding: 20px 0; }
+.stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.stat { padding: 10px 12px; }
+.stat .v { font-size: clamp(16px, 4.6vw, 22px); }
+table { font-size: 12px; }
+th, td { padding: 6px 7px; }
+.kv { grid-template-columns: minmax(0, 1fr); }
+.kv > div { padding: 2px 0; border-bottom: none; font-size: 13px; }
+.kv > div:nth-child(odd) { margin-top: 8px; }
+.kv > div:nth-child(even) { padding-left: 2px; }
+.navrow { flex-wrap: wrap; gap: 8px; }
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+<div class="topbar-in">
+<div class="brand"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAwFBMVEX85mX+41T+2137uGP66p7+rxn/pyP+pxr+3Ff479n+1DD+9KX+yzb+96D9rTP/xzj9+c7//dD/uqr99tEA//9/fwD/f3//+ZoAAAD/lgT/pgv/txb/xyb+1DP/wxv/5U7//v3//wD+pRX/9HH/qgD//I7/fwD/lw7+qBT//7H/AAD+mRH/vz/+xTH//q7/sxsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACpkUBjAAAAMHRSTlMX7FcOIO5dlZke4FKfpTBjoPEHXQECAsoA7/b7+/z9+wMBkv0D+wLMxwMBswSR/pMqShNzAAABeElEQVR42oWT6YKCMAyEy3146x6xlNKCgMqC7/92m5ZbWTc/M1+mgyYE/imy0JM38Ra4qbb8ExASxCoYhSeA4PjqOzNMAQV5BQTKwSbPkjg0TMzyNQe0vG9yI4ljFse+jap4ctgfmsxIjJgxxltkBO4iOB2aHHVlgADXiOgBQYJ9p2uDKIoQCQ17cJBgb3LM185Hqjhbk+EJAfYJkcwwFMC1HqJs9oAFq2YTAMFPaHUe7kDUrJ4AeZb5Akx0UO47ABOTTgF8P0lMED7Tj5shGnFvBEyMj4U/IVHZ1jpnNAA/CKj4Dmc+Abt2IooyjR4TQOsqnnOrOW1rDjjalNIrPKIOoOkEYFqlGqALwG6YukJKz12l4+K4GlDNRaCQ22vfRaDXS3f8u+HodkQ5AJ41WRjcY6sVKg0452oL/Wa2HheAbYVKC5QuwEXOV+7zAh9uiU94KB+hKF7XXt7B8jyRVhaOLx8OtglR8v2v05NqUhZvjxfk++ue1S/XgmCGSopaGQAAAABJRU5ErkJggg==" width="26" height="26" alt="Kavery" style="flex:none" aria-hidden="true"><span>Kavery <span class="lab">· N1KURA LAB</span></span></div>
+<span class="verchip" title="версия приложения">1.5.14.6</span><div class="menu"><button class="mbtn" id="mbtn" type="button">☰ Разделы</button><div class="mdrop" id="mdrop"><a href="/">Обозреватель</a><a href="/dash">Дашборд</a><a href="/charts">Графики</a><a href="/balances">Балансы</a><a href="/wallet" class="wallet-link" style="display:none">Кошелёк</a><a href="/download">Скачать</a><a href="/info" class="cur">Инфо</a></div></div>
+<script>
+(function(){
+var b=document.getElementById("mbtn"),d=document.getElementById("mdrop");
+if(b&&d){
+b.addEventListener("click",function(e){e.stopPropagation();d.classList.toggle("open");});
+document.addEventListener("click",function(e){if(!d.contains(e.target))d.classList.remove("open");});
+}
+try{
+if(window.isSecureContext&&/^(localhost|127\.0\.0\.1|\[::1\]|::1|0\.0\.0\.0)$/.test(location.hostname))
+document.querySelectorAll(".wallet-link").forEach(function(el){el.style.display="";});
+}catch(e){}
+})();
+</script>
+</div>
+</div>
+<div class="wrap">
+<h1>Инфо — справка о сети Kavery</h1>
+<p class="lead">Как устроены консенсус, подписи, экономика и роли узлов — полная версия справки.</p>
+<section style="border-top:none">
+<h2><span class="n">00</span>Что такое Kavery</h2>
+<div class="panel">
+<p>Kavery — независимый блокчейн N1KURA LAB: Proof-of-Authority, эмиссия
+21 000 000 KERY по графику, подписи ECDSA secp256k1, личный чат
+(ECDH+AES на устройстве, сообщения идут обычными транзакциями).
+Каждый узел хранит полную копию цепи и проверяет подписи сам.
+Адресу можно закрепить @ник (Profile-транзакция, 1 адрес = 1 ник,
+смена ника освобождает старый) — ники видны в кошельке и на всех
+страницах обозревателя.</p>
+<p>Клиенты: <b>Windows</b> — kavery.exe (панель узла), версия <b>1.5.11.4</b>;
+<b>Android</b> — приложение APK <b>1.5.14.6</b>: узел в фоне, кошелёк, чат
+и обозреватель внутри, ключ — под PIN-кодом. Файлы — на странице
+<a href="/download">Скачать</a>.</p>
+</div>
+</section>
+<section>
+<h2><span class="n">01</span>Запуск: один файл, без внешних браузеров</h2>
+<div class="two">
+<div class="panel">
+<b>Двойной клик по kavery.exe</b>
+<p>Открывается панель узла: запуск, ключи, переводы, ZK-агрегация,
+диагностика, голосование за валидаторов. Обозреватель — вкладка того же окна.</p>
+</div>
+<div class="panel">
+<b>Встроенный движок страниц</b>
+<p>Страницы показывает WebView2 — штатный компонент Windows;
+без него панель откроется в системном браузере.</p>
+</div>
+</div>
+</section>
+<section>
+<h2><span class="n">02</span>Консенсус: Proof of Authority</h2>
+<div class="two">
+<div class="panel">
+<b>Право создавать блоки</b>
+<p>Только у валидаторов. Очередь строгая: блок h подписывает валидатор
+№ h mod n. Чужой блок или вне очереди сеть отвергает.</p>
+<div class="tech">правило: validators[h % n]</div>
+</div>
+<div class="panel">
+<b>Состав валидаторов</b>
+<p>Состав меняется только gov-транзакцией с подписями ≥2/3
+действующих валидаторов. Новый валидатор создаёт блоки сразу
+после включения — без перезапуска.</p>
+<div class="tech">gov-транзакция · порог 2/3</div>
+</div>
+</div>
+<div class="two">
+<div class="panel">
+<b>Статусы «В сети / Не в сети»</b>
+<p>Статус — фактический: «в сети» — отвечает на проверки связи или подписал
+свежий блок (плашка — его высота); «не в сети» — ни блока, ни ответа:
+ход пропускается по тайм-ауту, цепь не останавливается.</p>
+</div>
+<div class="panel">
+<b>P2P-синхронизация</b>
+<p>Узлы соединяются напрямую: новый узел скачивает всю цепь у пиров и
+становится полной копией сети. Каждый блок ещё хранится файлом .Kavery.</p>
+<div class="tech">TCP P2P · gossip блоков · data-dir/blocks/*.Kavery</div>
+</div>
+</div>
+</section>
+<section>
+<h2><span class="n">03</span>Подписи и целостность</h2>
+<div class="panel">
+<ul style="margin-bottom:0">
+<li><b>ECDSA secp256k1 (RFC 6979)</b> — транзакция подписана ключом отправителя;
+подделать подпись или сумму невозможно.</li>
+<li><b>Адрес</b> — последние 20 байт SHA-256 от публичного ключа участника
+(<span class="mono">0x…</span>, 40 hex-символов).</li>
+<li><b>Merkle-корень</b> — транзакции блока сворачиваются в корень в заголовке;
+заголовок содержит хэш предыдущего блока, поэтому правка старой транзакции
+ломает всю цепочку после неё.</li>
+<li><b>Nonce</b> — счётчик исходящих операций адреса: защищает от повтора
+одной и той же транзакции.</li>
+</ul>
+</div>
+</section>
+<section>
+<h2><span class="n">04</span>Экономика</h2>
+<div class="panel">
+<div class="kv">
+<div>Минимальная единица</div><div>нит · 1 KERY = 1 000 000 нит</div>
+<div>Genesis-распределение</div><div>единоразово, флагом --alloc первого узла</div>
+<div>Награда за блок</div><div>2.5 KERY валидатору за блок; халвинг каждые 4 200 000 блоков (~раз в 389 дней)</div>
+<div>Всего халвингов</div><div>12 (около 12,8 лет эмиссии)</div>
+<div>Жёсткий потолок</div><div>21 000 000 KERY — больше не выпустит никто и никогда</div>
+<div>Конец эмиссии</div><div class="mono">блок №50 400 000</div>
+<div>Доход валидатора</div><div>награда по графику + комиссии транзакций блока</div>
+</div>
+</div>
+<p>Монеты появляются только как награда валидатору за скрепление блока —
+«предвыпущенных» балансов нет. Текущие показатели — на главной странице
+обозревателя.</p>
+</section>
+<section>
+<h2><span class="n">05</span>Роли узлов</h2>
+<div class="two">
+<div class="panel">
+<b>◆ Валидатор</b>
+<p>Адрес входит в состав валидаторов — узел создаёт блоки в свою очередь.
+Попасть в состав можно только gov-голосованием 2/3: после него блоки
+создаются сразу, без перезапуска.</p>
+</div>
+<div class="panel">
+<b>◆ Пир (реплика)</b>
+<p>Адрес не входит в состав: узел — полная копия сети (блоки, кошелёк,
+обозреватель), но блоки не создаёт. Переводы и чат доступны.</p>
+</div>
+</div>
+<p>Роль определяется адресом: входит ли он в состав валидаторов. Проверка — при каждом запуске.</p>
+</section>
+<section>
+<h2><span class="n">06</span>Безопасность</h2>
+<div class="panel">
+<ol style="margin-bottom:0">
+<li><b>Приватный ключ — единственный доступ к средствам.</b> Он не хранится на узле
+и не отправляется в сеть: подпись выполняется на вашем устройстве. Храните ключ в тайне.</li>
+<li><b>Кошелёк открывайте локально</b>, на устройстве с узлом
+(<span class="mono">127.0.0.1</span>). С чужих устройств подписание недоступно.</li>
+<li><b>Цепь переносима:</b> папка <span class="mono">data</span> и файлы
+<span class="mono">.Kavery</span> — это вся ваша история. Копируйте их при переезде.</li>
+</ol>
+</div>
+</section>
+<footer>© N1KURA LAB · блокчейн Kavery · Proof of Authority</footer>
+</div>
+</body>
+</html>

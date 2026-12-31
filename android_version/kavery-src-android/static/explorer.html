@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' http://*:7000; img-src 'self' data:; font-src 'self' data:; base-uri 'none'; object-src 'none'">
+<title>Kavery — публичный обозреватель сети · N1KURA LAB</title>
+<script>
+if (window.self !== window.top) { document.documentElement.classList.add("kv-embed"); }
+</script>
+
+<style>
+:root {
+--bg: #0b0b0d; --bg2: #111114; --panel: #151518; --panel2: #1c1c21;
+--border: #26262c; --border2: #34343c;
+--text: #f0ede6; --dim: #a8a294; --faint: #6e695e;
+--accent: #f2c14e; --gold: #f2c14e; --green: #4cbf7c; --red: #e5604f;
+--mono: ui-monospace, "SF Mono", Consolas, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text);
+font: 15px/1.6 -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.mono { font-family: var(--mono); font-size: 12px; }
+.muted { color: var(--dim); }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+.topbar { border-bottom: 1px solid var(--border); background: rgba(11,11,13,.9);
+position: sticky; top: 0; backdrop-filter: blur(8px); z-index: 10; }
+.topbar-in { display: flex; align-items: center; gap: 22px; height: 60px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .5px; }
+.brand svg { display: block; }
+.brand .lab { color: var(--faint); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; }
+.hero { padding: 52px 0 30px; text-align: left;
+background: radial-gradient(1000px 300px at 20% -10%, rgba(242,193,78,.13), transparent 60%),
+radial-gradient(800px 260px at 90% -20%, rgba(242,193,78,.10), transparent 60%); }
+.hero .over { color: var(--gold); text-transform: uppercase; letter-spacing: 2px; font-size: 11.5px; font-weight: 600; }
+.hero h1 { font-size: 34px; line-height: 1.2; margin: 10px 0 12px; letter-spacing: .3px; }
+.hero p.lead { color: var(--dim); max-width: 760px; margin: 0; font-size: 16px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 30px 0 8px; }
+.stat { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+.stat .k { color: var(--faint); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
+.stat .v { font-size: 26px; font-weight: 700; font-family: var(--mono); margin-top: 3px; }
+.stat .s { color: var(--dim); font-size: 11.5px; font-family: var(--mono); margin-top: 2px; }
+section { padding: 34px 0; border-top: 1px solid var(--border); }
+section:first-of-type { border-top: none; }
+h2 { font-size: 21px; margin: 0 0 6px; letter-spacing: .3px; }
+h2 .n { color: var(--gold); font-family: var(--mono); font-size: 13px; margin-right: 8px; }
+.sec-sub { color: var(--dim); margin: 0 0 20px; max-width: 820px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; color: var(--faint); font-weight: 600; padding: 8px 10px;
+border-bottom: 1px solid var(--border2); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
+td { padding: 8px 10px; border-bottom: 1px solid var(--border); font-family: var(--mono); font-size: 12.5px; }
+tbody tr { transition: background .12s; }
+tbody tr:hover { background: var(--bg2); }
+tr:last-child td { border-bottom: none; }
+.tbl-panel { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 6px 10px; overflow-x: auto; }
+.blockrow { cursor: pointer; }
+.h-val { color: var(--accent); font-weight: 700; }
+.txs table { font-size: 12px; }
+.txs th { font-size: 10px; }
+.pill { display: inline-block; padding: 1px 9px; border-radius: 10px; font-size: 11px; font-family: var(--mono); }
+.pill.v { background: rgba(76,191,124,.12); color: var(--green); border: 1px solid rgba(76,191,124,.35); }
+.pill.g { background: rgba(242,193,78,.12); color: var(--gold); border: 1px solid rgba(242,193,78,.35); }
+.pill.r { background: rgba(229,96,79,.12); color: var(--red); border: 1px solid rgba(229,96,79,.35); }
+.online-note { color: var(--dim); font-size: 12.5px; }
+.online-note b { color: var(--text); font-family: var(--mono); }
+.balances-scroll { max-height: 419px; overflow-y: auto; }
+.balances-scroll table { font-size: 12.5px; }
+.balances-scroll th { position: sticky; top: 0; background: var(--panel); z-index: 2; }
+.balances-scroll tr:last-child td { border-bottom: 1px solid var(--border); }
+details.spoiler { margin-top: 12px; }
+details.spoiler summary { cursor: pointer; color: var(--gold); font-size: 13px;
+user-select: none; padding: 8px 12px; background: var(--panel);
+border: 1px solid var(--border); border-radius: 8px;
+list-style: none; }
+details.spoiler summary::-webkit-details-marker { display: none; }
+details.spoiler summary::before { content: "▸ "; }
+details.spoiler[open] summary::before { content: "▾ "; }
+details.spoiler[open] summary { border-color: var(--border2); margin-bottom: 2px; }
+footer { border-top: 1px solid var(--border); margin-top: 30px; padding: 22px 0 40px; color: var(--faint); font-size: 12.5px; }
+footer .row { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+#toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+background: var(--panel2); border: 1px solid var(--border2); color: var(--text);
+padding: 8px 16px; border-radius: 8px; font-size: 13px; display: none; max-width: 90%; z-index: 20; }
+html.kv-embed .topbar { display: none !important; }
+html.kv-embed body { padding-top: 0; }
+html, body { overflow-x: clip; max-width: 100%; }
+img, svg { max-width: 100%; }
+.wrap { padding: 0 14px; }
+.topbar-in { gap: 10px; height: 54px; }
+.brand { min-width: 0; white-space: nowrap; overflow: hidden; }
+.brand .lab { font-size: 10.5px; letter-spacing: 1.2px; overflow: hidden; text-overflow: ellipsis; }
+.verchip { font-family: var(--mono); font-size: 10.5px; color: var(--gold); white-space: nowrap;
+border: 1px solid rgba(242,193,78,.35); border-radius: 10px; padding: 1px 8px; flex: none; }
+.menu { margin-left: auto; position: relative; flex: none; }
+.mbtn { background: var(--panel2); border: 1px solid var(--border2); color: var(--text);
+font: 600 13px/1 -apple-system, "Segoe UI", Roboto, sans-serif;
+padding: 8px 12px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+.mbtn:hover { border-color: var(--gold); color: var(--gold); }
+.mdrop { display: none; position: absolute; right: 0; top: calc(100% + 8px); min-width: 200px;
+background: var(--panel2); border: 1px solid var(--border2); border-radius: 12px;
+padding: 8px; box-shadow: 0 16px 44px rgba(0,0,0,.55); z-index: 60; }
+.mdrop.open { display: grid; gap: 2px; }
+.mdrop a { display: block; color: var(--dim); font-size: 14px; padding: 10px 12px;
+border-radius: 8px; text-decoration: none; }
+.mdrop a:hover { background: var(--bg2); color: var(--gold); text-decoration: none; }
+.mdrop a.cur { color: var(--gold); }
+.hero h1, h1 { font-size: clamp(21px, 5.5vw, 27px); }
+@media (max-width: 640px) {
+.hero { padding: 26px 0 16px; }
+section { padding: 20px 0; }
+.stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.stat { padding: 10px 12px; }
+.stat .v { font-size: clamp(16px, 4.6vw, 22px); }
+table { font-size: 12px; }
+th, td { padding: 6px 7px; }
+.kv { grid-template-columns: minmax(0, 1fr); }
+.kv > div { padding: 2px 0; border-bottom: none; font-size: 13px; }
+.kv > div:nth-child(odd) { margin-top: 8px; }
+.kv > div:nth-child(even) { padding-left: 2px; }
+.navrow { flex-wrap: wrap; gap: 8px; }
+}
+.hero h1 { font-size: clamp(22px, 6vw, 34px); }
+@media (max-width: 640px) {
+.blocks-tbl th:nth-child(3), .blocks-tbl td:nth-child(3) { display: none; }
+.tbl-panel { padding: 4px 8px; }
+.hero { padding: 26px 0 16px; }
+}
+.net-tbl td { max-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.net-tbl td:nth-child(3) { color: var(--faint); }
+@media (max-width: 640px) {
+.net-tbl th:nth-child(4), .net-tbl td:nth-child(4),
+.net-tbl th:nth-child(6), .net-tbl td:nth-child(6) { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+<div class="wrap topbar-in">
+<div class="brand">
+<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAMAAABg3Am1AAAA/1BMVEX+2Vj+2GD+75776un44Jz+px/74Gb7sVX/99j8rh7+qRT/74z++KX++c3/AAD/7FH/+dT/f3//wzn/xTIA//+/v/+q////AP//VQD8qh/pv5T//z//4T0AAAD+lwT+pwv/uBf+xyf/1TP/5E//wx3//v3/20P/83H++o7//wD/7WX+pBv+pRT/qgD//a3+tiv/vz///3//fwD/vCH+11L/jgL+mxL/yTb70o362rb//s/9qTD//67+pij8wjX+2lEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADZe8HaAAAAQHRSTlOgYmcSHqoaHV4b2JfQpAHyzQJ9kwEEAwEDWgwE/wDt9/v7/fz9BPn9/AH8rNED+lUEAwL4dO7R0A0O/E4DdVbJ/2qXOwAAAlhJREFUeNrNllt7mkAQhndBPESNTdNzO7gLLAeTGEVBjdr+/3/V2QWBBTzkqp07Hr535pth3JXAO4P8Y0AsD+8CpDrq3gwcIjANA5HlTYBAWX8UBgSRrrgKPBwyuYtBOgCL6CIgMKM5nocz13UwfGJilQtALg9Q76Oec8enAu57ZwAp778Vei7Dc/6cuidNN6L/QeqrAPe4QrD7ZgUlx/yFIZTLwFY6jQpiZ47flF4zxFiG4MAE0f3sMH2hzwHGMgCbnxCzbmlgjJQh91TAY1l4DDunjaZx4FsjDGelIXYKb7P+jALdEhhjRDrDIDg17OUVPE62+IZQom/ncD43JELkNy4LePwRv7S55s5vDViCEQbhCAf+lU7csgNvg+aBbrCPJjCbBcEQB76jvpNPaIOLAV0iH5qA2k/XHSqJ4ynzO+kxN9cGyPm7viGkCc4Jmhe0mO5rDaATPx+P2p0vazT/iW6K2daAn0DdfH249CJ3B50xNj0DLGD9K9vO1Uq+5XRhkhWbltEEnFKOeS0wV1Mt2oBMrfIicHcFqMol0LkCUF6INcCe2rbdBnxkWj4EnjNxHpcATGg/KaAaew0YwGMGnF5LQNPb3zXgBV6rcgnsdCAd6L+4CHpPVQt1wOrVf6IxwP65CnQrT9YAU9YPgSiG3tFu9pDY6R49Ry0H2QugrwLYKuAusY8/4D5uP4wjRPZpBUgSaV5mOnfcxzGYxzQpKliZm0sXivRl2QkCqZ0eBXyLr15ZCrFwSqWbK5eibKULPV1++drNXMfR7ff0/YP6lP/Vf42W+AvSpw8ncsm+nQAAAABJRU5ErkJggg==" width="26" height="26" alt="Kavery" style="flex:none" aria-hidden="true">
+<span>Kavery <span class="lab">· N1KURA LAB</span></span>
+</div>
+<span class="verchip" title="версия приложения">1.5.14.6</span><div class="menu"><button class="mbtn" id="mbtn" type="button">☰ Разделы</button><div class="mdrop" id="mdrop"><a href="/" class="cur">Обозреватель</a><a href="/dash">Дашборд</a><a href="/charts">Графики</a><a href="/balances">Балансы</a><a href="/wallet" class="wallet-link" style="display:none">Кошелёк</a><a href="/download">Скачать</a><a href="/info">Инфо</a></div></div>
+<script>
+(function(){
+var b=document.getElementById("mbtn"),d=document.getElementById("mdrop");
+if(b&&d){
+b.addEventListener("click",function(e){e.stopPropagation();d.classList.toggle("open");});
+document.addEventListener("click",function(e){if(!d.contains(e.target))d.classList.remove("open");});
+}
+try{
+if(window.isSecureContext&&/^(localhost|127\.0\.0\.1|\[::1\]|::1|0\.0\.0\.0)$/.test(location.hostname))
+document.querySelectorAll(".wallet-link").forEach(function(el){el.style.display="";});
+}catch(e){}
+})();
+</script>
+</div>
+</div>
+<div class="wrap">
+<!-- ── герой + статистика ── -->
+<div class="hero">
+<div class="over">Публичный обозреватель</div>
+<h1>Сеть Kavery · Proof of Authority</h1>
+<div class="stats">
+<div class="stat"><div class="k">Высота цепи</div><div class="v" id="c-height" title="число блоков в цепи">—</div><div class="s" id="c-tip" title="хэш последнего блока">tip —</div></div>
+<div class="stat"><div class="k">Валидаторы</div><div class="v" id="c-validators" title="меняется gov-голосованием 2/3">—</div><div class="s" id="c-vonline-sub">в цепи · gov-голосование</div></div>
+<div class="stat"><div class="k">Пиры узла</div><div class="v" id="c-peers" title="прямые P2P-соединения этого узла">—</div><div class="s">P2P-соединения</div></div>
+<div class="stat"><div class="k">Мемпул узла</div><div class="v" id="c-mempool" title="транзакции, ждущие блока на ЭТОМ узле; полный срез сети — в разделе 04">—</div><div class="s" id="c-mempool-sub">в очереди на вашем узле</div></div>
+<div class="stat"><div class="k">Genesis</div><div class="v mono" id="c-genesis" style="font-size:17px" title="хэш первого блока цепи">—</div><div class="s" id="c-sync">обновлено —</div></div>
+</div>
+</div>
+<!-- ── экономика (сразу под сводной таблицей) ── -->
+<section id="economy">
+<h2><span class="n">01</span>Экономика сети</h2>
+<div class="stats">
+<div class="stat"><div class="k">В обращении</div><div class="v mono" id="e-issued" style="font-size:19px" title="genesis-распределение + награды по графику эмиссии">—</div><div class="s" id="e-issued-sub">genesis + эмиссия по графику</div></div>
+<div class="stat"><div class="k">Награда за блок</div><div class="v" id="e-reward" title="сколько получит валидатор за следующий блок: 2.5 KERY, халвинг каждые 4 200 000 блоков, потолок 21 000 000 KERY">—</div><div class="s" id="e-reward-sub">график халвингов</div></div>
+<div class="stat"><div class="k">Следующий халвинг</div><div class="v mono" id="e-halving" style="font-size:19px" title="блок, после которого награда делится пополам">—</div><div class="s" id="e-halving-eta">—</div></div>
+<div class="stat"><div class="k">Осталось добыть монет</div><div class="v mono" id="e-remaining" style="font-size:19px" title="сколько монет ещё выпустит график эмиссии — конец: блок №50 400 000">—</div><div class="s">до потолка 21 000 000 KERY</div></div>
+<div class="stat"><div class="k">Осталось найти блоков</div><div class="v mono" id="e-blocks-left" style="font-size:19px" title="до конца графика эмиссии награда выплачивается каждому блоку">—</div><div class="s">до конца эмиссии</div></div>
+</div>
+<p class="sec-sub" style="margin:14px 0 0"><a href="/info">Полный график эмиссии, нит и халвингов — на странице Инфо ↗</a></p>
+</section>
+<!-- ── валидаторы ── -->
+<section id="validators">
+<h2><span class="n">02</span>Реестр валидаторов</h2>
+<p class="sec-sub" style="margin-bottom:14px">Состав прочитан из цепи. <span title="узел отвечает на проверки связи или подписал один из последних блоков; если его очередь подошла, ход пропускается по тайм-ауту — цепь не останавливается" style="border-bottom:1px dotted var(--faint)">Как считается статус?</span></p>
+<p class="online-note" id="c-vonline">сейчас в сети: …</p>
+<div class="tbl-panel">
+<table>
+<thead><tr><th style="width:60px">№</th><th>Адрес валидатора</th><th style="width:220px">Статус</th></tr></thead>
+<tbody id="validators-body"><tr><td colspan="3" class="muted">загрузка…</td></tr></tbody>
+</table>
+</div>
+<details id="offline-spoiler" class="spoiler" style="display:none">
+<summary id="offline-summary">Не в сети</summary>
+<div class="tbl-panel" style="margin-top:10px">
+<table>
+<thead><tr><th style="width:60px">№</th><th>Адрес валидатора</th><th style="width:220px">Статус</th></tr></thead>
+<tbody id="validators-offline-body"></tbody>
+</table>
+</div>
+</details>
+</section>
+<!-- v1.4.1: в таблице «03» — только последние 10 блоков, старые затираются -->
+<!-- ── блоки ── -->
+<section id="blocks">
+<h2><span class="n">03</span>Последние блоки</h2>
+<p class="sec-sub" style="margin-bottom:14px">Последние 10 блоков цепи: каждый новый сдвигает таблицу, старые строки затираются автоматически.
+Полная история — на страницах блоков (клик по строке).</p>
+<div class="tbl-panel">
+<table class="blocks-tbl">
+<thead><tr><th style="width:90px">Высота</th><th>Хэш блока</th><th>Предложитель</th><th style="width:170px">Время</th><th style="width:110px">Транзакций</th></tr></thead>
+<tbody id="blocks-body"><tr><td colspan="5" class="muted">загрузка…</td></tr></tbody>
+</table>
+</div>
+</section>
+<!-- ── балансы (10 видимых строк + скролл, все — на /balances) ── -->
+<section id="nettxs">
+<h2><span class="n">04</span>Последние транзакции</h2>
+<p class="sec-sub" style="margin-bottom:14px">Переводы и сообщения ВСЕХ участников из последних 60 блоков —
+полный срез сети. Мемпул узла на телефоне принимает только ваши отправки (валидаторы
+не могут дозвониться до узла внутри устройства), поэтому чужие транзакции появляются
+здесь — сразу после скрепления блока.</p>
+<div class="tbl-panel">
+<table class="net-tbl">
+<thead><tr><th style="width:110px">Tx</th><th style="width:80px">Вид</th><th>Откуда → куда</th><th style="width:120px">Сумма</th><th style="width:80px">Блок</th><th style="width:150px">Время</th></tr></thead>
+<tbody id="nettx-body"><tr><td colspan="6" class="muted">загрузка…</td></tr></tbody>
+</table>
+</div>
+</section>
+<section id="balances">
+<h2><span class="n">05</span>Балансы адресов</h2>
+<p class="sec-sub" style="margin-bottom:14px">Топ держателей: видны первые 10 строк — остальное прокручивается внутри таблицы.
+Полный список с поиском — на странице <a href="/balances">Балансы ↗</a>. Суммы в KERY
+(<span title="минимальная единица: 1 KERY = 1 000 000 нит" style="border-bottom:1px dotted var(--faint)">нит</span>).</p>
+<div class="tbl-panel balances-scroll">
+<table>
+<thead><tr><th>Адрес</th><th style="width:170px">Баланс, KERY</th><th style="width:120px" title="счётчик исходящих операций адреса">Nonce</th></tr></thead>
+<tbody id="balances-body"><tr><td colspan="3" class="muted">загрузка…</td></tr></tbody>
+</table>
+</div>
+<p class="sec-sub" style="margin:12px 0 0"><a href="/balances">Все адреса и поиск по балансам ↗</a></p>
+</section>
+<footer>
+<div class="row">
+<span>© N1KURA LAB · блокчейн Kavery</span>
+<span>·</span>
+<a href="/download">Скачать клиент</a>
+<a class="wallet-link" href="/wallet" style="display:none">Кошелёк (локально)</a>
+<span class="mono" style="margin-left:auto" id="net-note"></span>
+</div>
+</footer>
+</div>
+<div id="toast"></div>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const short = (h) => h ? h.slice(0, 12) + "…" + h.slice(-8) : "—";
+const fmtTime = (ms) => new Date(ms).toLocaleString("ru-RU");
+const fmtNum = (n) => n.toLocaleString("ru-RU");
+// v1.5.11: словарь ников цепи — адреса в таблицах показываются как @ник,
+// ссылка и подробности остаются на странице адреса.
+let kvNickByAddr = {};
+async function kvLoadProfiles() {
+try {
+const r = await fetch("/api/profiles").then((x) => x.json());
+const m = {};
+for (const [n, v] of Object.entries(r.profiles || {})) m[v.addr] = n;
+// v1.5.12: kvServNickMerge — свежесинхронизированный узел не имеет старых
+// ников (окно чекпоинтов): добираем словарь с сервера сети (server_api
+// берётся из /api/stats), локальные записи не затираем.
+try {
+const st = await fetch("/api/stats").then((x) => x.json());
+if (st && st.server_api) {
+const sr = await fetch("http://" + st.server_api + "/api/profiles").then((x) => x.json());
+for (const [n, v] of Object.entries((sr && sr.profiles) || {})) if (!m[v.addr]) m[v.addr] = n;
+}
+} catch (e2) {   }
+kvNickByAddr = m;
+} catch (e) {   }
+}
+setInterval(kvLoadProfiles, 30000);
+kvLoadProfiles();
+function addrLink(addr) {
+const a = document.createElement("a");
+a.href = "/address?a=" + encodeURIComponent(addr);
+const nick = kvNickByAddr[addr];
+a.textContent = nick ? "@" + nick : short(addr);
+a.title = nick ? ("ник в цепи: " + nick + " · страница адреса: баланс и история") : "страница адреса: баланс и история";
+return a;
+}
+// v1.5.13: ник для строк таблиц (шаблонные innerHTML-места)
+function kvA(s) { const n = kvNickByAddr[s]; return n ? "@" + n : short(s); }
+const fmtKERY = (nit) => (nit / 1e6).toLocaleString("ru-RU",
+{ minimumFractionDigits: 0, maximumFractionDigits: 6 });
+const isLocal = window.isSecureContext &&
+/^(localhost|127\.0\.0\.1|\[::1\]|::1|0\.0\.0\.0)$/.test(location.hostname);
+if (isLocal) document.querySelectorAll(".wallet-link").forEach((el) => (el.style.display = ""));
+async function api(path, opts) {
+const res = await fetch(path, opts);
+const data = await res.json().catch(() => ({ error: "узел недоступен" }));
+if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+return data;
+}
+function kvPend() {
+try { return JSON.parse(localStorage.getItem("kavery-pending") || "[]")
+.filter((x) => x && /^[0-9a-f]{64}$/.test(x.id || "") && Date.now() - (x.ts || 0) < 900000); }
+catch (e) { return []; }
+}
+function kvPendSet(a) { try { localStorage.setItem("kavery-pending", JSON.stringify(a.slice(0, 20))); } catch (e) {} }
+async function kvPendTick(subEl, idleText) {
+const a = kvPend();
+let left = 0;
+for (const x of a) {
+try {
+const res = await fetch("/api/tx/" + encodeURIComponent(x.id));
+const d = await res.json().catch(() => ({}));
+if (res.ok && d.mempool) left++;
+else if (res.ok && d.transaction && d.transaction.id === x.id)
+kvPendSet(kvPend().filter((y) => y.id !== x.id));
+else left++;
+} catch (e) { left++; }
+}
+if (subEl) {
+if (left) { subEl.textContent = "ваших: " + left + " — ждут блока"; subEl.style.color = "var(--gold)"; }
+else { subEl.textContent = idleText; subEl.style.color = ""; }
+}
+return left;
+}
+function kndTx(k) { return k === "Message" ? "чат" : k === "Transfer" ? "перевод" : (k || "tx"); }
+function netTxs(blocks, limit) {
+const out = [];
+for (const b of blocks || []) {
+for (const t of b.transactions || []) {
+out.push({ t, h: b.header && b.header.height, ts: b.header && b.header.timestamp });
+if (out.length >= limit) return out;
+}
+}
+return out;
+}
+async function loadStats() {
+const s = await api("/api/stats");
+$("c-height").textContent = fmtNum(s.height);
+$("c-tip").textContent = "tip " + short(s.tip_hash);
+$("c-validators").textContent = s.validators.length;
+$("c-peers").textContent = s.peers.length;
+$("c-mempool").textContent = s.mempool_size;
+kvPendTick(document.getElementById("c-mempool-sub"), "в очереди на вашем узле");
+$("c-genesis").textContent = short(s.genesis_hash);
+$("c-sync").textContent = "обновлено " + new Date().toLocaleTimeString("ru-RU");
+$("net-note").textContent = "genesis " + short(s.genesis_hash) + " · PoA";
+const ec = s.economy || {};
+if (ec.issued_nit != null) {
+$("e-issued").textContent = fmtKERY(ec.total_supply_nit ?? ec.issued_nit) + " KERY";
+$("e-issued-sub").textContent = "из " + fmtNum((ec.max_supply_nit || 0) / 1e6) + " KERY";
+const rw = $("e-reward");
+rw.textContent = fmtKERY(ec.reward_next_block_nit || 0);
+rw.title = "награда за следующий блок №" + ((s.height || 0) + 1) + " по графику";
+if (ec.next_halving_height != null) {
+$("e-halving").textContent = "№" + fmtNum(ec.next_halving_height);
+const days = ((ec.blocks_to_next_halving || 0) * 8 / 86400).toFixed(0);
+$("e-halving-eta").textContent = "через " + fmtNum(ec.blocks_to_next_halving || 0) + " блоков (≈" + days + " дн.)";
+} else {
+$("e-halving").textContent = "—";
+$("e-halving-eta").textContent = "халвингов больше нет";
+}
+$("e-remaining").textContent = fmtKERY(ec.remaining_nit || 0) + " KERY";
+$("e-blocks-left").textContent = fmtNum(Math.max(0, (ec.emission_end_height || 0) - (ec.height || s.height || 0)));
+}
+const stMap = {};
+let onlineCount = 0;
+if (Array.isArray(s.validators_status)) {
+for (const st of s.validators_status) stMap[st.addr] = st;
+onlineCount = s.validators_status.filter((st) => st.online).length;
+}
+const onNote = $("c-vonline");
+if (onNote) {
+onNote.innerHTML = "";
+const t1 = document.createElement("span");
+t1.textContent = "сейчас в сети: ";
+const b = document.createElement("b");
+b.textContent = (s.validators_online ?? onlineCount) + " из " + s.validators.length;
+onNote.append(t1, b);
+}
+const vSub = $("c-vonline-sub");
+if (vSub && s.validators.length) {
+vSub.textContent = "в цепи · в сети " + (s.validators_online ?? onlineCount) + " из " + s.validators.length;
+}
+const tb = $("validators-body");
+const tbOff = $("validators-offline-body");
+tb.textContent = "";
+tbOff.textContent = "";
+const offline = [];
+s.validators.forEach((v, i) => {
+const st = stMap[v];
+const isOnline = !!(st && st.online);
+const pill = document.createElement("span");
+if (isOnline) {
+pill.className = "pill v";
+pill.textContent = st.last_block ? "В сети · блок №" + st.last_block : "В сети";
+if (st.source === "ping" && st.last_block == null) {
+pill.title = "узел отвечает на проверки связи — его первый блок ещё не подошёл";
+}
+} else {
+pill.className = "pill r";
+pill.textContent = "Не в сети";
+pill.title = "от валидатора нет свежего блока и ответа на проверки связи";
+}
+const makeRow = (tbody, num) => {
+const tr = document.createElement("tr");
+const tdN = document.createElement("td");
+tdN.textContent = num;
+const tdA = document.createElement("td");
+tdA.textContent = "";
+tdA.appendChild(addrLink(v));
+const tdS = document.createElement("td");
+tdS.appendChild(pill);
+tr.append(tdN, tdA, tdS);
+tbody.appendChild(tr);
+};
+if (isOnline) {
+makeRow(tb, i + 1);
+} else {
+offline.push({ addr: v, pill, num: i + 1 });
+}
+});
+const spoiler = $("offline-spoiler");
+if (offline.length) {
+spoiler.style.display = "";
+$("offline-summary").textContent = "Не в сети: " + offline.length + " валидатор(ов) — показать";
+for (const o of offline) {
+const tr = document.createElement("tr");
+const tdN = document.createElement("td");
+tdN.textContent = o.num;
+const tdA = document.createElement("td");
+tdA.textContent = "";
+tdA.appendChild(addrLink(o.addr));
+const tdS = document.createElement("td");
+tdS.appendChild(o.pill);
+tr.append(tdN, tdA, tdS);
+tbOff.appendChild(tr);
+}
+} else {
+spoiler.style.display = "none";
+spoiler.open = false;
+}
+}
+const BLOCKS_SHOWN = 10;
+async function loadChain() {
+const c = await api("/api/chain?tail=60");
+const tb = $("blocks-body");
+tb.textContent = "";
+const blocks = c.blocks.slice(0, BLOCKS_SHOWN);
+for (const blk of blocks) {
+const tr = document.createElement("tr");
+tr.className = "blockrow";
+const tdH = document.createElement("td");
+tdH.className = "h-val";
+const link = document.createElement("a");
+link.href = "/block?h=" + blk.header.height;
+link.target = "_blank";
+link.rel = "noopener";
+link.textContent = fmtNum(blk.header.height);
+link.title = "открыть страницу блока";
+link.addEventListener("click", (ev) => ev.stopPropagation());
+tdH.appendChild(link);
+const tdHash = document.createElement("td"); tdHash.textContent = short(blk.hash);
+const tdP = document.createElement("td"); tdP.textContent = "";
+tdP.appendChild(addrLink(blk.header.proposer));
+const tdT = document.createElement("td"); tdT.textContent = fmtTime(blk.header.timestamp);
+const tdC = document.createElement("td"); tdC.textContent = blk.transactions.length;
+tr.append(tdH, tdHash, tdP, tdT, tdC);
+tr.addEventListener("click", () => toggleTxs(tr, blk));
+tb.appendChild(tr);
+}
+const ftx = netTxs(c.blocks, 8);
+$("nettx-body").innerHTML = ftx.map((x) =>
+`<tr><td><a href="/tx?id=${x.t.id}">${short(x.t.id)}</a></td>` +
+`<td>${kndTx(x.t.kind)}</td>` +
+`<td class="mono">${kvA(x.t.from)} → ${kvA(x.t.to)}</td>` +
+`<td>${Number(x.t.amount) ? fmtKERY(x.t.amount) + " KERY" : (x.t.kind === "Message" ? "сообщение" : "—")}</td>` +
+`<td><a href="/block?h=${x.h}">#${fmtNum(x.h)}</a></td>` +
+`<td class="muted">${fmtTime(x.ts)}</td></tr>`).join("")
+|| '<tr><td colspan="6" class="muted">в последних 60 блоках транзакций нет</td></tr>';
+}
+function toggleTxs(rowEl, blk) {
+const next = rowEl.nextElementSibling;
+if (next && next.classList.contains("txsrow")) { next.remove(); return; }
+document.querySelectorAll("tr.txsrow").forEach((r) => r.remove());
+const tr = document.createElement("tr");
+tr.className = "txsrow";
+const cell = tr.appendChild(document.createElement("td"));
+cell.colSpan = 5;
+const top = cell.appendChild(document.createElement("div"));
+top.style.margin = "4px 0 8px";
+const openLink = top.appendChild(document.createElement("a"));
+openLink.href = "/block?h=" + blk.header.height;
+openLink.target = "_blank";
+openLink.rel = "noopener";
+openLink.textContent = "страница блока №" + blk.header.height + " ↗ (полные детали и все транзакции)";
+if (!blk.transactions.length) {
+const p = cell.appendChild(document.createElement("span"));
+p.className = "muted";
+p.textContent = "пустой блок — транзакций нет (merkle-корень = хэш пустого набора, он всегда одинаков — это норма)";
+} else {
+const table = cell.appendChild(document.createElement("table"));
+const thead = table.appendChild(document.createElement("thead"));
+thead.innerHTML = "<tr><th>id</th><th>из → в</th><th>Сумма, Kavery</th><th>Комиссия, Kavery</th><th>Nonce</th></tr>";
+const tb = table.appendChild(document.createElement("tbody"));
+for (const t of blk.transactions) {
+const r = document.createElement("tr");
+const a = document.createElement("td");
+const idLink = a.appendChild(document.createElement("a"));
+idLink.href = "/tx?id=" + encodeURIComponent(t.id);
+idLink.target = "_blank";
+idLink.rel = "noopener";
+idLink.textContent = short(t.id);
+idLink.title = "открыть страницу транзакции";
+const b = document.createElement("td");
+const isGov = t.kind === "Gov" || !!t.gov;
+if (isGov) {
+const g = t.gov || {};
+const parts = [];
+if (Array.isArray(g.add) && g.add.length) parts.push("+" + g.add.length);
+if (Array.isArray(g.remove) && g.remove.length) parts.push("−" + g.remove.length);
+if (Array.isArray(t.gov_sigs) && t.gov_sigs.length) parts.push(t.gov_sigs.length + " подпис.");
+b.textContent = "gov-транзакция (голос ≥2/3 валидаторов)" +
+(parts.length ? " · " + parts.join(" / ") : "");
+} else {
+b.textContent = "";
+const fa = addrLink(t.from);
+fa.target = "_blank";
+fa.rel = "noopener";
+b.appendChild(fa);
+const arrow = document.createElement("span");
+arrow.textContent = " → ";
+arrow.style.color = "var(--faint)";
+b.appendChild(arrow);
+const ta = addrLink(t.to);
+ta.target = "_blank";
+ta.rel = "noopener";
+b.appendChild(ta);
+}
+const c1 = document.createElement("td"); c1.textContent = isGov ? "—" : fmtKERY(t.amount);
+const d = document.createElement("td"); d.textContent = isGov ? "—" : fmtKERY(t.fee);
+const e = document.createElement("td"); e.textContent = isGov ? "—" : t.nonce;
+r.append(a, b, c1, d, e);
+tb.appendChild(r);
+}
+}
+const sig = cell.appendChild(document.createElement("div"));
+sig.className = "muted mono";
+sig.style.marginTop = "6px";
+sig.textContent = "подпись предложителя: " + blk.header.signature.slice(0, 32) +
+"… · merkle_root: " + blk.header.tx_root.slice(0, 16) + "…";
+rowEl.after(tr);
+}
+async function loadBalances() {
+const b = await api("/api/balances");
+const tb = $("balances-body");
+tb.textContent = "";
+const addrs = Object.keys(b).sort((a, c) => b[c].balance - b[a].balance);
+for (const addr of addrs) {
+const tr = document.createElement("tr");
+const tdA = document.createElement("td");
+tdA.textContent = "";
+tdA.appendChild(addrLink(addr));
+const tdB = document.createElement("td"); tdB.textContent = fmtKERY(b[addr].balance);
+const tdN = document.createElement("td"); tdN.textContent = b[addr].nonce;
+tr.append(tdA, tdB, tdN);
+tb.appendChild(tr);
+}
+}
+async function refresh() {
+try { await Promise.all([loadStats(), loadChain(), loadBalances()]); }
+catch (e) {   }
+}
+setInterval(refresh, 5000);
+refresh();
+</script>
+</body>
+</html>

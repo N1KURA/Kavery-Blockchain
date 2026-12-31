@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' http://*:7000; img-src 'self' data:; font-src 'self' data:; base-uri 'none'; object-src 'none'">
+<title>Адрес · Kavery обозреватель · N1KURA LAB</title>
+<script>
+if (window.self !== window.top) { document.documentElement.classList.add("kv-embed"); }
+</script>
+
+<style>
+:root {
+--bg: #0b0b0d; --bg2: #111114; --panel: #151518; --panel2: #1c1c21;
+--border: #26262c; --border2: #34343c;
+--text: #f0ede6; --dim: #a8a294; --faint: #6e695e;
+--accent: #f2c14e; --gold: #f2c14e; --green: #4cbf7c; --red: #e5604f;
+--mono: ui-monospace, "SF Mono", Consolas, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+font: 15px/1.6 -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.mono { font-family: var(--mono); font-size: 12px; }
+.muted { color: var(--dim); }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+.topbar { border-bottom: 1px solid var(--border); background: rgba(11,11,13,.9); }
+.topbar-in { display: flex; align-items: center; gap: 22px; height: 60px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .5px; }
+.brand svg { display: block; }
+.brand .lab { color: var(--faint); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; }
+.page { padding: 36px 0 20px; }
+.crumbs { font-size: 13px; color: var(--faint); margin-bottom: 14px; }
+h1 { font-size: 22px; margin: 0 0 4px; word-break: break-all; font-family: var(--mono); }
+h1 .tag { font-size: 12px; vertical-align: middle; margin-left: 10px; }
+.sub { color: var(--dim); font-size: 13.5px; margin: 0 0 22px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 0 0 22px; }
+.stat { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+.stat .k { color: var(--faint); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
+.stat .v { font-size: 24px; font-weight: 700; font-family: var(--mono); margin-top: 3px; word-break: break-all; }
+.stat .v small { font-size: 13px; font-weight: 600; color: var(--dim); }
+.stat .s { color: var(--dim); font-size: 11.5px; font-family: var(--mono); margin-top: 2px; }
+.card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+padding: 6px 16px; margin-bottom: 16px; overflow-x: auto; }
+.kv { display: grid; grid-template-columns: 220px 1fr; gap: 0; }
+.kv > div { padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; }
+.kv > div:nth-child(odd) { color: var(--faint); }
+.kv > div:nth-last-child(-n+2) { border-bottom: none; }
+.break { word-break: break-all; font-family: var(--mono); font-size: 12px; }
+h3 { font-size: 16px; margin: 26px 0 10px; }
+h3 .ic { color: var(--gold); margin-right: 8px; }
+h3 .cnt { color: var(--dim); font-size: 12px; font-family: var(--mono); }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; color: var(--faint); font-weight: 600; padding: 8px 10px;
+border-bottom: 1px solid var(--border2); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
+td { padding: 8px 10px; border-bottom: 1px solid var(--border); font-family: var(--mono); font-size: 12.5px; }
+tbody tr:hover { background: var(--bg2); }
+tr:last-child td { border-bottom: none; }
+.pill { display: inline-block; padding: 1px 9px; border-radius: 10px; font-size: 11px; font-family: var(--mono); }
+.pill.v { background: rgba(76,191,124,.12); color: var(--green); border: 1px solid rgba(76,191,124,.35); }
+.pill.r { background: rgba(229,96,79,.12); color: var(--red); border: 1px solid rgba(229,96,79,.35); }
+.pill.g { background: rgba(242,193,78,.12); color: var(--gold); border: 1px solid rgba(242,193,78,.35); }
+.navrow { display: flex; gap: 14px; margin: 24px 0 40px; flex-wrap: wrap; }
+.btn { background: var(--panel2); border: 1px solid var(--border2); color: var(--text);
+padding: 8px 16px; border-radius: 8px; font-size: 13.5px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); text-decoration: none; }
+#err { color: var(--red); }
+footer { border-top: 1px solid var(--border); padding: 20px 0 40px; color: var(--faint); font-size: 12.5px; }
+@media (max-width: 640px) {
+.kv { grid-template-columns: 130px 1fr; }
+.stats { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+}
+html.kv-embed .topbar { display: none !important; }
+html.kv-embed body { padding-top: 0; }
+html, body { overflow-x: clip; max-width: 100%; }
+img, svg { max-width: 100%; }
+.wrap { padding: 0 14px; }
+.topbar-in { gap: 10px; height: 54px; }
+.brand { min-width: 0; white-space: nowrap; overflow: hidden; }
+.brand .lab { font-size: 10.5px; letter-spacing: 1.2px; overflow: hidden; text-overflow: ellipsis; }
+.verchip { font-family: var(--mono); font-size: 10.5px; color: var(--gold); white-space: nowrap;
+border: 1px solid rgba(242,193,78,.35); border-radius: 10px; padding: 1px 8px; flex: none; }
+.menu { margin-left: auto; position: relative; flex: none; }
+.mbtn { background: var(--panel2); border: 1px solid var(--border2); color: var(--text);
+font: 600 13px/1 -apple-system, "Segoe UI", Roboto, sans-serif;
+padding: 8px 12px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+.mbtn:hover { border-color: var(--gold); color: var(--gold); }
+.mdrop { display: none; position: absolute; right: 0; top: calc(100% + 8px); min-width: 200px;
+background: var(--panel2); border: 1px solid var(--border2); border-radius: 12px;
+padding: 8px; box-shadow: 0 16px 44px rgba(0,0,0,.55); z-index: 60; }
+.mdrop.open { display: grid; gap: 2px; }
+.mdrop a { display: block; color: var(--dim); font-size: 14px; padding: 10px 12px;
+border-radius: 8px; text-decoration: none; }
+.mdrop a:hover { background: var(--bg2); color: var(--gold); text-decoration: none; }
+.mdrop a.cur { color: var(--gold); }
+.hero h1, h1 { font-size: clamp(21px, 5.5vw, 27px); }
+@media (max-width: 640px) {
+.hero { padding: 26px 0 16px; }
+section { padding: 20px 0; }
+.stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.stat { padding: 10px 12px; }
+.stat .v { font-size: clamp(16px, 4.6vw, 22px); }
+table { font-size: 12px; }
+th, td { padding: 6px 7px; }
+.kv { grid-template-columns: minmax(0, 1fr); }
+.kv > div { padding: 2px 0; border-bottom: none; font-size: 13px; }
+.kv > div:nth-child(odd) { margin-top: 8px; }
+.kv > div:nth-child(even) { padding-left: 2px; }
+.navrow { flex-wrap: wrap; gap: 8px; }
+}
+@media (max-width: 640px) {
+.hist-tbl th:nth-child(5), .hist-tbl td:nth-child(5) { display: none; }
+.card { overflow-x: auto; }
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+<div class="wrap topbar-in">
+<div class="brand">
+<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAMAAABg3Am1AAAA/1BMVEX+2Vj+2GD+75776un44Jz+px/74Gb7sVX/99j8rh7+qRT/74z++KX++c3/AAD/7FH/+dT/f3//wzn/xTIA//+/v/+q////AP//VQD8qh/pv5T//z//4T0AAAD+lwT+pwv/uBf+xyf/1TP/5E//wx3//v3/20P/83H++o7//wD/7WX+pBv+pRT/qgD//a3+tiv/vz///3//fwD/vCH+11L/jgL+mxL/yTb70o362rb//s/9qTD//67+pij8wjX+2lEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADZe8HaAAAAQHRSTlOgYmcSHqoaHV4b2JfQpAHyzQJ9kwEEAwEDWgwE/wDt9/v7/fz9BPn9/AH8rNED+lUEAwL4dO7R0A0O/E4DdVbJ/2qXOwAAAlhJREFUeNrNllt7mkAQhndBPESNTdNzO7gLLAeTGEVBjdr+/3/V2QWBBTzkqp07Hr535pth3JXAO4P8Y0AsD+8CpDrq3gwcIjANA5HlTYBAWX8UBgSRrrgKPBwyuYtBOgCL6CIgMKM5nocz13UwfGJilQtALg9Q76Oec8enAu57ZwAp778Vei7Dc/6cuidNN6L/QeqrAPe4QrD7ZgUlx/yFIZTLwFY6jQpiZ47flF4zxFiG4MAE0f3sMH2hzwHGMgCbnxCzbmlgjJQh91TAY1l4DDunjaZx4FsjDGelIXYKb7P+jALdEhhjRDrDIDg17OUVPE62+IZQom/ncD43JELkNy4LePwRv7S55s5vDViCEQbhCAf+lU7csgNvg+aBbrCPJjCbBcEQB76jvpNPaIOLAV0iH5qA2k/XHSqJ4ynzO+kxN9cGyPm7viGkCc4Jmhe0mO5rDaATPx+P2p0vazT/iW6K2daAn0DdfH249CJ3B50xNj0DLGD9K9vO1Uq+5XRhkhWbltEEnFKOeS0wV1Mt2oBMrfIicHcFqMol0LkCUF6INcCe2rbdBnxkWj4EnjNxHpcATGg/KaAaew0YwGMGnF5LQNPb3zXgBV6rcgnsdCAd6L+4CHpPVQt1wOrVf6IxwP65CnQrT9YAU9YPgSiG3tFu9pDY6R49Ry0H2QugrwLYKuAusY8/4D5uP4wjRPZpBUgSaV5mOnfcxzGYxzQpKliZm0sXivRl2QkCqZ0eBXyLr15ZCrFwSqWbK5eibKULPV1++drNXMfR7ff0/YP6lP/Vf42W+AvSpw8ncsm+nQAAAABJRU5ErkJggg==" width="26" height="26" alt="Kavery" style="flex:none" aria-hidden="true">
+<span>Kavery <span class="lab">· адрес</span></span>
+</div>
+<span class="verchip" title="версия приложения">1.5.14.6</span><div class="menu"><button class="mbtn" id="mbtn" type="button">☰ Разделы</button><div class="mdrop" id="mdrop"><a href="/">Обозреватель</a><a href="/dash">Дашборд</a><a href="/charts">Графики</a><a href="/balances">Балансы</a><a href="/wallet" class="wallet-link" style="display:none">Кошелёк</a><a href="/download">Скачать</a><a href="/info">Инфо</a></div></div>
+<script>
+(function(){
+var b=document.getElementById("mbtn"),d=document.getElementById("mdrop");
+if(b&&d){
+b.addEventListener("click",function(e){e.stopPropagation();d.classList.toggle("open");});
+document.addEventListener("click",function(e){if(!d.contains(e.target))d.classList.remove("open");});
+}
+try{
+if(window.isSecureContext&&/^(localhost|127\.0\.0\.1|\[::1\]|::1|0\.0\.0\.0)$/.test(location.hostname))
+document.querySelectorAll(".wallet-link").forEach(function(el){el.style.display="";});
+}catch(e){}
+})();
+</script>
+</div>
+</div>
+<div class="wrap">
+<div class="page">
+<div class="crumbs"><a href="/">обозреватель</a> / адрес</div>
+<h1 id="a-addr">0x…</h1>
+<p class="sub" id="a-sub">загрузка…</p>
+<div class="stats">
+<div class="stat"><div class="k">Баланс</div><div class="v" id="a-balance">—</div><div class="s" id="a-balance-nit">—</div></div>
+<div class="stat"><div class="k">Операций в цепи</div><div class="v" id="a-txs">—</div><div class="s">переводов всего</div></div>
+<div class="stat" id="st-reward" style="display:none"><div class="k">Награда за следующий блок</div><div class="v" id="a-reward" style="font-size:16px">—</div><div class="s">эмиссия сети</div></div>
+<div class="stat" id="st-role" style="display:none"><div class="k">Роль</div><div class="v" id="a-role" style="font-size:16px">—</div><div class="s" id="a-role-sub">—</div></div>
+</div>
+<div class="card" id="val-card" style="display:none">
+<div class="kv" id="val-kv">
+<div>Адрес</div><div class="break" id="f-addr">—</div>
+<div>Статус валидатора</div><div id="f-validator">—</div>
+<div>Скреплено блоков</div><div id="f-sealed">—</div>
+<div>Последний скреплённый блок</div><div id="f-last-sealed">—</div>
+</div>
+</div>
+<h3><span class="ic">◆</span>История операций <span class="cnt muted mono" id="h-note"></span></h3>
+<div class="card">
+<table class="hist-tbl">
+<thead><tr>
+<th style="width:70px">Блок</th>
+<th>Отправитель → получатель</th>
+<th style="width:130px">Сумма, Kavery</th>
+<th style="width:110px">Комиссия, Kavery</th>
+<th>id</th>
+<th style="width:150px">Время</th>
+</tr></thead>
+<tbody id="tx-body"><tr><td colspan="6" class="muted">загрузка…</td></tr></tbody>
+</table>
+</div>
+<div class="navrow">
+<a class="btn" href="/#balances">Все балансы</a>
+<a class="btn" href="/#blocks">Все блоки</a>
+<button class="btn" id="btn-copy">⧉ Копировать адрес</button>
+</div>
+<p class="muted mono" id="err"></p>
+</div>
+<footer>
+<div class="wrap" style="padding:0">
+© N1KURA LAB · блокчейн Kavery · данные читаются прямо из цепи узла
+</div>
+</footer>
+</div>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const short = (h) => h ? h.slice(0, 12) + "…" + h.slice(-8) : "—";
+const fmtTime = (ms) => ms ? new Date(ms).toLocaleString("ru-RU") : "—";
+const fmtNum = (n) => n.toLocaleString("ru-RU");
+const fmtKERY = (nit) => (nit / 1e6).toLocaleString("ru-RU",
+{ minimumFractionDigits: 0, maximumFractionDigits: 6 });
+function fmtKERYHTML(nit) {
+const whole = Math.floor(nit / 1e6);
+const frac = Math.round(nit % 1e6);
+const frag = document.createElement("span");
+frag.textContent = whole.toLocaleString("ru-RU");
+if (frac > 0) {
+const sm = document.createElement("small");
+sm.textContent = "," + String(frac).padStart(6, "0").replace(/0+$/, "");
+frag.appendChild(sm);
+}
+return frag;
+}
+async function api(path) {
+const res = await fetch(path);
+const data = await res.json().catch(() => ({ error: "узел недоступен" }));
+if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+return data;
+}
+// v1.5.13: kvServNickMerge — словарь ников цепи (@ник вместо 0x-адресов):
+// локальный узел + сервер сети (свежесинхронизированный узел не имеет
+// старых ников — окно чекпоинтов). Сид — из localStorage "kv-chain-nicks-serv"
+// (общий с кошельком), локальные записи узла сильнее серверных.
+let kvNickByAddr = {};
+try { kvNickByAddr = JSON.parse(localStorage.getItem("kv-chain-nicks-serv") || "{}") || {}; } catch (e) { kvNickByAddr = {}; }
+async function kvLoadProfiles() {
+try {
+const r = await fetch("/api/profiles").then((x) => x.json());
+const m = {};
+for (const [n, v] of Object.entries(r.profiles || {})) m[v.addr] = n;
+try {
+const st = await fetch("/api/stats").then((x) => x.json());
+if (st && st.server_api) {
+const sr = await fetch("http://" + st.server_api + "/api/profiles").then((x) => x.json());
+for (const [n, v] of Object.entries((sr && sr.profiles) || {})) if (!m[v.addr]) m[v.addr] = n;
+}
+} catch (e2) {   }
+for (const [a, n] of Object.entries(kvNickByAddr)) if (!m[a]) m[a] = n;
+kvNickByAddr = m;
+try { localStorage.setItem("kv-chain-nicks-serv", JSON.stringify(m)); } catch (e3) {   }
+} catch (e) {   }
+}
+function kvNickOf(addr) { const n = kvNickByAddr[addr]; return n ? "@" + n : null; }
+function addrLink(addr, full) {
+const a = document.createElement("a");
+a.href = "/address?a=" + encodeURIComponent(addr);
+const nick = kvNickOf(addr);
+a.textContent = full ? (nick ? addr + " · " + nick : addr) : (nick || short(addr));
+a.title = nick ? ("ник в цепи: " + nick.slice(1) + " · страница адреса: баланс и история") : "страница адреса: баланс и история";
+return a;
+}
+const addr = new URLSearchParams(location.search).get("a") || "";
+async function loadValidatorStatus(addr, st) {
+const el = $("f-validator");
+try {
+if (!st) {
+el.textContent = "—";
+return;
+}
+if (st.online) {
+el.textContent = "";
+const pill = document.createElement("span");
+pill.className = "pill v";
+pill.textContent = st.last_block ? "В сети · блок №" + st.last_block : "В сети";
+el.appendChild(pill);
+} else {
+const pill = document.createElement("span");
+pill.className = "pill r";
+pill.textContent = "Не в сети";
+el.appendChild(pill);
+}
+} catch (e) { el.textContent = "—"; }
+}
+async function load() {
+if (!addr) {
+$("a-sub").textContent = "укажите адрес: /address?a=0x…";
+return;
+}
+try {
+const d = await api("/api/address/" + encodeURIComponent(addr));
+const myAddr = d.addr;
+const viewingValidator = !!d.is_validator;
+document.title = (kvNickOf(myAddr) ? kvNickOf(myAddr) + " · " : "") + short(myAddr) + " · адрес · Kavery обозреватель";
+$("a-addr").textContent = "";
+$("a-addr").appendChild(addrLink(myAddr, true));
+$("a-sub").textContent = viewingValidator ? "валидатор сети Kavery" : "страница адреса в обозревателе сети Kavery";
+if (viewingValidator) {
+$("val-card").style.display = "";
+$("f-addr").textContent = "";
+$("f-addr").appendChild(addrLink(myAddr, true));
+}
+$("a-balance").textContent = "";
+$("a-balance").appendChild(fmtKERYHTML(d.balance));
+$("a-balance-nit").textContent = fmtNum(d.balance) + " нит";
+$("a-txs").textContent = fmtNum(d.transactions.length);
+if (d.reward_next_block != null) {
+$("st-reward").style.display = "";
+$("a-reward").textContent = "";
+const rw = fmtKERYHTML(d.reward_next_block);
+const unit = document.createElement("span");
+unit.textContent = " KERY";
+unit.style.fontSize = "13px";
+unit.style.fontWeight = "600";
+unit.style.color = "var(--dim)";
+$("a-reward").append(rw, unit);
+}
+const txs = d.transactions;
+const inCnt = txs.filter((t) => t.direction === "in").length;
+const outCnt = txs.length - inCnt;
+if (viewingValidator) {
+$("st-role").style.display = "";
+const roleEl = $("a-role");
+roleEl.textContent = "";
+const span = document.createElement("span");
+span.textContent = "валидатор";
+const pill = document.createElement("span");
+pill.className = "pill g";
+pill.textContent = "VALIDATOR";
+pill.style.marginLeft = "8px";
+roleEl.append(span, pill);
+$("a-role-sub").textContent = "валидатор сети";
+}
+if (viewingValidator) {
+$("f-sealed").textContent = d.sealed_blocks
+? fmtNum(d.sealed_blocks) + " блок(ов)"
+: "0 (адрес не скреплял блоки)";
+const sealed = d.sealed_heights || [];
+if (sealed.length) {
+const last = sealed[sealed.length - 1];
+$("f-last-sealed").textContent = "";
+const a = document.createElement("a");
+a.href = "/block?h=" + last;
+a.textContent = "№" + fmtNum(last);
+$("f-last-sealed").appendChild(a);
+} else {
+$("f-last-sealed").textContent = "—";
+}
+api("/api/stats").then((s) => {
+const st = (s.validators_status || []).find((x) => x.addr === myAddr);
+loadValidatorStatus(myAddr, st);
+}).catch(() => { $("f-validator").textContent = "—"; });
+}
+const tb = $("tx-body");
+tb.textContent = "";
+if (!txs.length && !d.pending.length) {
+const tr = document.createElement("tr");
+const td = document.createElement("td");
+td.colSpan = 6;
+td.className = "muted";
+td.textContent = "операций нет — адрес не получал и не отправлял переводов";
+tr.appendChild(td);
+tb.appendChild(tr);
+} else {
+for (const t of d.pending) {
+tb.appendChild(txRow(null, t, myAddr));
+}
+for (const t of txs) {
+tb.appendChild(txRow(t.block_height, t, myAddr));
+}
+}
+$("h-note").textContent = "· " + fmtNum(inCnt) + " входящих, " +
+fmtNum(outCnt) + " исходящих" +
+(d.pending.length ? " · " + fmtNum(d.pending.length) + " в mempool" : "");
+} catch (e) {
+$("a-sub").textContent = "";
+$("err").textContent = "не удалось открыть адрес: " + e.message;
+}
+}
+function txRow(blockHeight, t, myAddr) {
+const tr = document.createElement("tr");
+const b = document.createElement("td");
+if (blockHeight == null) {
+const pill = document.createElement("span");
+pill.className = "pill g";
+pill.textContent = "mempool";
+b.appendChild(pill);
+} else {
+const bA = document.createElement("a");
+bA.href = "/block?h=" + blockHeight;
+bA.textContent = fmtNum(blockHeight);
+bA.title = "страница блока";
+b.appendChild(bA);
+}
+const who = document.createElement("td");
+who.textContent = "";
+const fa = addrLink(t.from);
+if (t.from === myAddr) { fa.style.color = "var(--green)"; fa.title = "этот адрес"; }
+who.appendChild(fa);
+const arrow = document.createElement("span");
+arrow.textContent = " → ";
+arrow.style.color = "var(--faint)";
+who.appendChild(arrow);
+const ta = addrLink(t.to);
+if (t.to === myAddr) { ta.style.color = "var(--green)"; ta.title = "этот адрес"; }
+who.appendChild(ta);
+const am = document.createElement("td");
+am.textContent = t.kind === "Message" ? "сообщение" : fmtKERY(t.amount);
+const fe = document.createElement("td");
+fe.textContent = fmtKERY(t.fee);
+const id = document.createElement("td");
+const idA = document.createElement("a");
+idA.href = "/tx?id=" + encodeURIComponent(t.id);
+idA.textContent = short(t.id);
+idA.title = "страница транзакции";
+id.appendChild(idA);
+const tm = document.createElement("td");
+tm.textContent = fmtTime(t.timestamp);
+tr.append(b, who, am, fe, id, tm);
+return tr;
+}
+$("btn-copy").addEventListener("click", () => {
+if (!addr) return;
+navigator.clipboard.writeText(addr.toLowerCase().startsWith("0x") ? addr : addr)
+.then(() => { $("btn-copy").textContent = "✓ скопировано"; setTimeout(() => ($("btn-copy").textContent = "⧉ Копировать адрес"), 2000); });
+});
+kvLoadProfiles().then(() => { try { load(); } catch (e) {   } });
+load();
+</script>
+</body>
+</html>

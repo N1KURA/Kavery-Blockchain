@@ -1,0 +1,27 @@
+[package]
+name = "kavery_android"
+version = "1.5.15"
+edition = "2021"
+license = "MIT"
+description = "Kavery — JNI-мост app.kavery.wallet.NodeBridge: узел пользователя в процессе приложения (127.0.0.1:9000/9001, без ключа, реплика/чат). Реконструкция по экспорту/импортам 1.5.14.1 и Части VIII СВОДКА."
+
+[lib]
+name = "kavery_android"
+crate-type = ["cdylib"]
+
+[dependencies]
+kavery = { path = "../kavery-src-android" }
+jni = "0.21"
+serde_json = "1"
+axum = "0.7"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "io-util", "sync", "time"] }
+
+# Патч обязателен, чтобы разрешение графа зависимостей совпадало с ядром
+# (для android-цели webview2 не собирается, но путь патча должен существовать).
+[patch.crates-io]
+webview2-com-sys = { path = "../kavery-src-android/vendor/webview2-com-sys" }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

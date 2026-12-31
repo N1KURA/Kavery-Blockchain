@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kavery — панель узла · N1KURA LAB</title>
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACp0lEQVR4nO2WS2gUQRCGv+renWQ1GxYkYC4ePOnBeFEUX6DoSQl60EAQIaDozcdRvIh6EgSvRhFBUQ8RRRAFH0FRCBJRFBHFF6iRYLIb95HszkyXh9mNJ91JVEIkPxQ0dFfVR/FPTwugTKHMVDafAZgBmP4AIoKITA2AtQZVRVWxVpgsxoQBrDWIQBg6Uo0pMpk0YagoYO3kMDRuGCPVtWhHxxp92b9LPz1er3s652ki6SmgIlFMoG68g7Wiq1ct0Xt3j6i6w6pfN6o+X6T6cqH2X16gm9bNVTATaa5So/iVRCKzeUmPM6cP0rl9Gfj3qXx+hi0OofkcYaFIQ6OD1ibuPEqxbe9rsrlSNN46f5rE77cBBFVonZvh+rVekuYVW9stnhTwCwW0VKLB+pAw3L6R4+zNYVoyQjZXvzLEMKE1gqqyYvk8Dh5q4+KFPrZ0PKT/SZZkqoI3O+TtgGPH4RJHz46xsz3BtjUeqmBjWDzGBKIZjhaGWbRgkCvd87na85kDxwZYvdiSSTl6esvs2JDk3H6LzHHcuB3ULxsfIJIJirj3byh/ybJ5qdLe1kTX0SwPBn1uHZlFc6pMacjRWDGY8B8AaKWMDmYhVyA/4JNuDli/0PGhBZpNgdxHhzWgCGEl/hunLoBWbSyBjx0doTI0hu8HpJ2SzQnf86AjIZWiIgrpRhBXvZBicNS1idPoU+x9OsrJ80Vs4DNbA/yRAFd2aKiEBcULHJ6DU7cMl/rC6Lb8GwCqUXzLh+w7P8ra4yE3XxiSCSEpikVJJJSH7yzt3bD7gs+nYTeeV091L6LxgwJGIHRRWtfKBC1py3BJafYcJ+6EoJEPXMzmEwKoyUh1KtV0kZ8+sTHH/kcANVlTm0a0dm5yhSYN8Lc0vZ9kMwAzAP8FwA+bXFtVVhXdkgAAAABJRU5ErkJggg==">
+<style>
+  /* ── дизайн-система Kavery: чёрный + золото логотипа ── */
+  :root {
+    --bg: #0b0b0d; --bg2: #111114; --panel: #151518; --panel2: #1c1c21;
+    --border: #26262c; --border2: #34343c;
+    --text: #f0ede6; --dim: #a8a294; --faint: #6e695e;
+    --accent: #f2c14e; --gold: #f2c14e; --green: #4cbf7c; --red: #e5604f;
+    --amber: #e0b34c;
+    --mono: ui-monospace, "SF Mono", Consolas, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.6 -apple-system, "Segoe UI", Roboto, sans-serif;
+         height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .mono { font-family: var(--mono); font-size: 12.5px; }
+  .muted { color: var(--dim); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; width: 100%; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+
+  /* ── шапка (единственная в приложении) ── */
+  .topbar { border-bottom: 1px solid var(--border); background: rgba(11,11,13,.94);
+            backdrop-filter: blur(8px); z-index: 30; flex: 0 0 auto; }
+  .topbar-in { display: flex; align-items: center; gap: 18px; height: 56px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .5px; white-space: nowrap; }
+  .brand img { display: block; border-radius: 4px; }
+  .brand .lab { color: var(--faint); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; }
+  .verchip { font-family: var(--mono); font-size: 11px; color: var(--gold);
+             border: 1px solid rgba(242,193,78,.35); border-radius: 10px; padding: 1px 9px; }
+  nav { display: flex; gap: 10px; margin-left: auto; align-items: center; flex-wrap: nowrap; }
+  .tab { color: var(--dim); font-size: 13.5px; padding: 6px 14px; border-radius: 7px; cursor: pointer; border: 1px solid transparent; }
+  .tab:hover { color: var(--text); text-decoration: none; }
+  .tab.active { color: var(--gold); border-color: rgba(242,193,78,.4); background: var(--panel); }
+  select.ctrl { background: var(--panel); color: var(--text); border: 1px solid var(--border2);
+                border-radius: 7px; padding: 6px 10px; font-size: 13px; font-family: inherit; }
+  select.ctrl:disabled { color: var(--faint); }
+  nav a.cta { color: var(--dim); border: 1px solid var(--border2); padding: 5px 12px; border-radius: 6px; cursor: pointer; }
+  nav a.cta:hover { color: var(--red); border-color: var(--red); text-decoration: none; }
+  /* v1.5.2: выпадающее меню «Страницы» — кнопки страниц узла вернулись в шапку
+     панели (внутри окна страницы прячут свои шапки, кнопкам тут самое место) */
+  .menu-wrap { position: relative; }
+  .menu-btn { color: var(--dim); font-size: 13.5px; padding: 6px 14px; border-radius: 7px; cursor: pointer;
+              border: 1px solid transparent; user-select: none; }
+  .menu-btn:hover, .menu-btn.open { color: var(--text); border-color: var(--border2); }
+  .menu { position: absolute; top: calc(100% + 6px); right: 0; background: var(--panel2);
+          border: 1px solid var(--border2); border-radius: 8px; min-width: 190px; padding: 6px;
+          display: none; z-index: 60; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+  .menu.open { display: block; }
+  .menu a { display: block; color: var(--dim); font-size: 13px; padding: 7px 12px; border-radius: 6px; cursor: pointer; }
+  .menu a:hover { color: var(--text); background: var(--panel); text-decoration: none; }
+
+  /* ── вкладка «Панель» ── */
+  #view-panel { flex: 1 1 auto; overflow-y: auto; }
+  .head { padding: 26px 0 0; }
+  .head h1 { font-size: 23px; line-height: 1.25; margin: 0; letter-spacing: .3px; font-weight: 700; }
+  .head .sub { color: var(--dim); margin: 4px 0 0; font-size: 14px; }
+
+  .chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 10px; margin: 18px 0 6px; }
+  .nodechip { background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+              padding: 12px 14px; cursor: pointer; transition: border-color .15s; position: relative; }
+  .nodechip:hover { border-color: var(--border2); }
+  .nodechip .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--red); margin-right: 7px; }
+  .nodechip.alive .dot { background: var(--green); box-shadow: 0 0 6px rgba(76,191,124,.6); }
+  .nodechip .nm { font-weight: 700; font-size: 14.5px; }
+  .nodechip .meta { color: var(--dim); font-family: var(--mono); font-size: 11.5px; margin-top: 3px; min-height: 15px; }
+  .nodechip .chipbtns { position: absolute; top: 10px; right: 10px; display: none; gap: 6px; }
+  .nodechip:hover .chipbtns { display: flex; }
+  .minibtn { font-size: 11px; padding: 2px 8px; border-radius: 5px; border: 1px solid var(--border2);
+             background: var(--panel2); color: var(--dim); cursor: pointer; }
+  .minibtn:hover { color: var(--gold); border-color: var(--gold); }
+  .minibtn.danger:hover { color: var(--red); border-color: var(--red); }
+
+  section { padding: 20px 0; }
+  h2 { font-size: 19px; margin: 0 0 6px; letter-spacing: .3px; }
+  h2 .n { color: var(--gold); font-family: var(--mono); font-size: 13px; margin-right: 8px; }
+  .sec-sub { color: var(--dim); margin: 0 0 16px; max-width: 820px; font-size: 13.5px; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px;
+          display: flex; flex-direction: column; gap: 8px; }
+  .card h3 { margin: 0; font-size: 15px; }
+  .card h3 .n { color: var(--gold); font-family: var(--mono); font-size: 12px; margin-right: 7px; }
+  .card p { margin: 0; color: var(--dim); font-size: 13px; }
+  .card .grow { flex: 1; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: transparent;
+         border: 1px solid var(--gold); color: var(--gold); font-weight: 600;
+         padding: 9px 18px; border-radius: 8px; font-size: 13.5px; cursor: pointer; font-family: inherit; }
+  .btn:hover { background: rgba(242,193,78,.08); }
+  .btn.quiet { border-color: var(--border2); color: var(--dim); font-weight: 500; }
+  .btn.quiet:hover { color: var(--text); border-color: var(--border2); background: var(--panel2); }
+  .btn.red { border-color: var(--red); color: var(--red); }
+  .btn.red:hover { background: rgba(229,96,79,.08); }
+  .btn.small { padding: 5px 12px; font-size: 12.5px; font-weight: 500; }
+
+  /* ── журнал ── */
+  .logpanel { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .loghead { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-bottom: 1px solid var(--border); }
+  .loghead b { font-size: 13px; }
+  .logbox { margin: 0; padding: 10px 14px; background: var(--bg2); color: #e8e2d4;
+            font-family: var(--mono); font-size: 12px; line-height: 1.5;
+            height: 300px; overflow-y: auto; white-space: pre-wrap; word-break: break-all; }
+
+  /* ── вкладка «Обозреватель» ── */
+  #view-explorer { flex: 1 1 auto; display: none; position: relative; background: var(--bg2); }
+  #view-explorer.show { display: block; }
+  #explorer-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--bg2); }
+  #explorer-empty { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 10px;
+                    align-items: center; justify-content: center; color: var(--dim); }
+  #explorer-empty img { opacity: .45; }
+
+  /* ── модальные окна ── */
+  .overlay { position: fixed; inset: 0; background: rgba(5,5,7,.72); z-index: 40;
+             display: none; align-items: flex-start; justify-content: center; overflow-y: auto; padding: 6vh 16px; }
+  .overlay.show { display: flex; }
+  .modal { background: var(--panel); border: 1px solid var(--border2); border-radius: 12px;
+           width: 640px; max-width: 96vw; padding: 20px 22px; box-shadow: 0 18px 60px rgba(0,0,0,.55); }
+  .modal h3 { margin: 0 0 4px; font-size: 17px; }
+  .modal .msub { color: var(--dim); font-size: 13px; margin: 0 0 14px; }
+  .field { margin: 12px 0; }
+  .field label { display: block; color: var(--dim); font-size: 12.5px; margin-bottom: 5px; }
+  .field input, .field textarea, .field select { width: 100%; background: var(--bg2); color: var(--text);
+      border: 1px solid var(--border2); border-radius: 7px; padding: 9px 11px; font-size: 13.5px;
+      font-family: inherit; outline: none; }
+  .field input:focus, .field textarea:focus { border-color: var(--gold); }
+  .field textarea { font-family: var(--mono); font-size: 12.5px; min-height: 84px; resize: vertical; }
+  .field .hint { color: var(--faint); font-size: 11.5px; margin-top: 4px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mbtns { display: flex; gap: 10px; margin-top: 18px; justify-content: flex-end; flex-wrap: wrap; }
+  .mbtns .btn { min-width: 130px; }
+  .outbox { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px;
+            padding: 10px 12px; font-family: var(--mono); font-size: 12px; color: #e8e2d4;
+            max-height: 300px; overflow-y: auto; white-space: pre-wrap; word-break: break-all; }
+  .checkline { display: flex; align-items: center; gap: 8px; color: var(--dim); font-size: 13px; margin: 10px 0; }
+  .checkline input { width: auto; accent-color: var(--gold); transform: scale(1.15); }
+
+  #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+           background: var(--panel2); border: 1px solid var(--border2); color: var(--text);
+           padding: 9px 18px; border-radius: 8px; font-size: 13px; display: none; max-width: 82%; z-index: 60; }
+  #toast.err { border-color: var(--red); color: var(--red); }
+  #toast.ok  { border-color: var(--green); }
+
+  footer { border-top: 1px solid var(--border); padding: 14px 0 22px; color: var(--faint); font-size: 12px;
+           display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+  footer .spacer { flex: 1; }
+</style>
+<script>
+/* внутри окна приложения (iframe) страницы прячут свою шапку —
+   единственный верхний бар принадлежит панели */
+if (window.self !== window.top) { document.documentElement.classList.add("kv-embed"); }
+</script>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap topbar-in">
+    <div class="brand">
+      <img src="data:image/png;base64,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" width="26" height="26" alt="Kavery">
+      <span>Kavery <span class="lab">· панель узла</span></span>
+    </div>
+    <div class="verchip" id="verchip">v…</div>
+    <nav>
+      <a class="tab active" id="tab-panel">Панель</a>
+      <a class="tab" id="tab-explorer">Обозреватель</a>
+      <select class="ctrl" id="explorer-target" title="Что открыть во вкладке «Обозреватель»">
+        <option value="auto">обозреватель запущенного узла</option>
+      </select>
+      <div class="menu-wrap">
+        <a class="tab menu-btn" id="btn-pages" title="Страницы узла — открываются во вкладке «Обозреватель»">Страницы ▾</a>
+        <div class="menu" id="pages-menu">
+          <a data-page="/">Обозреватель</a>
+          <a data-page="/info">Инфо</a>
+          <a data-page="/charts">Графики</a>
+          <a data-page="/balances">Балансы</a>
+          <a data-page="/wallet">Кошелёк</a>
+          <a data-page="/download">Скачать клиент</a>
+        </div>
+      </div>
+      <a class="cta" id="btn-exit" title="Остановить узлы и закрыть приложение">Выход</a>
+    </nav>
+  </div>
+</div>
+
+<div id="view-panel">
+  <div class="wrap">
+
+    <div class="head">
+      <h1>Узлы и кошелёк</h1>
+      <p class="sub">Запуск, переводы и обслуживание сети Kavery — всё в одном окне.</p>
+    </div>
+
+    <div class="chips" id="chips"></div>
+
+    <section style="padding-top:6px">
+      <h2><span class="n">01–03</span>Узлы сети</h2>
+      <div class="cards">
+        <div class="card">
+          <h3><span class="n">01</span>Основной узел</h3>
+          <p>Первый валидатор сети: создаёт цепь и работает на портах 7000/7001.
+             Может быть открыт как публичный сервер сети.</p>
+          <div class="grow"></div>
+          <button class="btn" onclick="mN1()">Запустить n1</button>
+        </div>
+        <div class="card">
+          <h3><span class="n">02</span>Дополнительный узел</h3>
+          <p>Следующий валидатор или пир на этом компьютере. Порты назначаются
+             автоматически; подключение — к локальному n1 или к серверу сети.</p>
+          <div class="grow"></div>
+          <button class="btn" onclick="mExtra()">Запустить узел</button>
+        </div>
+        <div class="card">
+          <h3><span class="n">03</span>Подключение к сети</h3>
+          <p>Реплика сети на портах 9000/9001 для кошелька и наблюдения.
+             Роль ключа — валидатор или пир — определяется автоматически.</p>
+          <div class="grow"></div>
+          <button class="btn" onclick="mUser()">Подключить</button>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2><span class="n">04–07</span>Ключи и кошелёк</h2>
+      <div class="cards">
+        <div class="card">
+          <h3><span class="n">04</span>Новый ключ</h3>
+          <p>Создаёт файл кошелька: адрес и приватный ключ.
+             Ключ хранится только на этом компьютере.</p>
+          <div class="grow"></div>
+          <button class="btn quiet" onclick="mKeygen()">Создать</button>
+        </div>
+        <div class="card">
+          <h3><span class="n">05</span>Перевод KERY</h3>
+          <p>Подписывает и отправляет транзакцию работающему узлу.</p>
+          <div class="grow"></div>
+          <button class="btn quiet" onclick="mSend()">Перевести</button>
+        </div>
+        <div class="card">
+          <h3><span class="n">07</span>Кошелёк и обозреватель</h3>
+          <p>Открывает интерфейс любого запущенного узла
+             во вкладке «Обозреватель».</p>
+          <div class="grow"></div>
+          <button class="btn quiet" onclick="mExplorer()">Открыть</button>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2><span class="n">06–09</span>Сеть и обслуживание</h2>
+      <div class="cards">
+        <div class="card">
+          <h3><span class="n">06</span>ZK-агрегация эпохи</h3>
+          <p>Собирает доказательства эпохи — 20 шагов цепи до заданной высоты.
+             Выполняется фоном, прогресс виден в журнале.</p>
+          <div class="grow"></div>
+          <button class="btn quiet" onclick="mZk()">Запустить</button>
+        </div>
+        <div class="card">
+          <h3><span class="n">08</span>Диагностика</h3>
+          <p>Показывает состав сети, адреса демо-ключей и роль вашего ключа.</p>
+          <div class="grow"></div>
+          <button class="btn quiet" onclick="mDiag()">Проверить</button>
+        </div>
+        <div class="card">
+          <h3><span class="n">09</span>Состав валидаторов</h3>
+          <p>Голосование за добавление или вывод валидатора.
+             Требуются подписи 2/3 действующего состава.</p>
+          <div class="grow"></div>
+          <button class="btn quiet" onclick="mGov()">Голосовать</button>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2><span class="n">·</span>Журнал</h2>
+      <div class="logpanel">
+        <div class="loghead">
+          <b>Источник</b>
+          <select class="ctrl" id="log-src" onchange="selectLogSource(this.value)"></select>
+          <label class="checkline" style="margin:0"><input type="checkbox" id="log-follow" checked> автопрокрутка</label>
+          <span class="spacer" style="flex:1"></span>
+          <button class="minibtn" onclick="clearLogBox()">Очистить</button>
+        </div>
+        <pre class="logbox" id="logbox">журнал пуст — запустите узел</pre>
+      </div>
+    </section>
+
+    <footer>
+      <span>© N1KURA LAB · блокчейн Kavery</span>
+      <span>·</span>
+      <span class="mono">панель 127.0.0.1:<span id="panel-port">…</span></span>
+      <span class="spacer"></span>
+      <button class="minibtn" onclick="stopAll()">Остановить все узлы</button>
+      <button class="minibtn danger" onclick="exitApp()">Выход из приложения</button>
+    </footer>
+
+  </div>
+</div>
+
+<div id="view-explorer">
+  <iframe id="explorer-frame" title="Обозреватель Kavery"></iframe>
+  <div id="explorer-empty">
+    <img src="data:image/png;base64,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" width="42" height="42" alt="">
+    <div>Обозреватель ещё не открыт — запустите узел, и он откроется сам.</div>
+    <div class="mono" id="explorer-url-hint"></div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal" id="modal"></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* ─────────────────────────── базовые хелперы ─────────────────────────── */
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
+  ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+
+let SERVERIP = "92.242.61.243";
+
+async function api(path, body) {
+  const opt = body === undefined ? {} : {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  };
+  let r, j;
+  try { r = await fetch(path, opt); } catch (e) { throw new Error("панель недоступна: " + e.message); }
+  try { j = await r.json(); } catch (e) { j = { ok: false, error: "нет JSON в ответе" }; }
+  if (!r.ok || j.ok === false) throw new Error(j.error || ("ошибка " + r.status));
+  return j;
+}
+
+let toastTimer = null;
+function toast(msg, cls = "ok") {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.className = cls; // #toast.err / #toast.ok
+  t.style.display = "block";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.style.display = "none"; }, cls === "err" ? 7000 : 3800);
+}
+
+/* ─────────────────────────── модальные окна ─────────────────────────── */
+function openModal(html) {
+  $("#modal").innerHTML = html;
+  $("#overlay").classList.add("show");
+}
+function closeModal() { $("#overlay").classList.remove("show"); }
+$("#overlay").addEventListener("mousedown", (e) => { if (e.target === e.currentTarget) closeModal(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+
+/* ───────────────────── вкладки: панель / обозреватель ──────────────── */
+let explorerUrl = "";
+function showTab(which) {
+  const panel = which === "panel";
+  $("#view-panel").style.display = panel ? "block" : "none";
+  $("#view-explorer").classList.toggle("show", !panel);
+  $("#tab-panel").classList.toggle("active", panel);
+  $("#tab-explorer").classList.toggle("active", !panel);
+}
+$("#tab-panel").onclick = () => showTab("panel");
+$("#tab-explorer").onclick = () => {
+  const v = $("#explorer-target").value;
+  if (!v || v === "none") {
+    toast("Нет запущенных узлов — сначала запустите узел", "err");
+    return;
+  }
+  if (v === "net") { openNetWallet(); return; }
+  const url = v === "auto"
+    ? (explorerUrl || (lastState.nodes.find((n) => n.alive) &&
+        "http://127.0.0.1:" + lastState.nodes.find((n) => n.alive).api_port + "/") || "")
+    : v;
+  openExplorer(url);
+};
+
+/* bugfix v1.5.3: «кошелёк сети» раньше подставлял значение "net" прямо в URL
+   (iframe открывал несуществующий путь панели — мёртвая страница, «кнопки
+   не реагируют»). Теперь это кошелёк узла-сервера n1, открытый по 127.0.0.1:
+   локальный адрес — защищённый контекст, подписание и чат работают.
+   Через публичный SERVERIP открывать нельзя: crypto.subtle недоступен
+   (незащищённый контекст) — подписывать транзакции из такого окна браузер
+   не даст, и «написать сообщение» было бы невозможно по-прежнему. */
+function openNetWallet() {
+  const run = lastState.nodes.filter((n) => n.alive);
+  if (!run.length) { toast("Нет запущенных узлов — сначала запустите узел", "err"); return; }
+  const srv = run.find((n) => n.name === "n1") || run[0];
+  openExplorer("http://127.0.0.1:" + srv.api_port + "/wallet");
+}
+$("#explorer-target").onchange = () => $("#tab-explorer").onclick();
+
+/* ── v1.5.2: выпадающее меню «Страницы» ──
+   Кнопки страниц вернулись в шапку панели: страницы в iframe прячут свои
+   шапки (kv-embed), поэтому навигация живёт здесь и открывает страницы
+   во вкладке «Обозреватель» на адресе текущего узла. */
+const pagesMenu = $("#pages-menu"), pagesBtn = $("#btn-pages");
+function pagesToggle(force) {
+  const open = force !== undefined ? force : !pagesMenu.classList.contains("open");
+  pagesMenu.classList.toggle("open", open);
+  pagesBtn.classList.toggle("open", open);
+}
+pagesBtn.onclick = (ev) => { ev.stopPropagation(); pagesToggle(); };
+document.addEventListener("mousedown", (ev) => {
+  if (pagesMenu.classList.contains("open") && !pagesMenu.contains(ev.target) && ev.target !== pagesBtn)
+    pagesToggle(false);
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") pagesToggle(false); });
+
+/* адрес текущего узла: origin выбранной цели, иначе последний открытый
+   обозреватель, иначе первый живой узел (URL.origin отрезает путь /wallet) */
+function currentNodeBase() {
+  try {
+    const v = $("#explorer-target").value;
+    if (v && v.startsWith("http://127.0.0.1:")) return new URL(v).origin;
+    if (explorerUrl) return new URL(explorerUrl).origin;
+  } catch {}
+  const n = lastState.nodes.find((x) => x.alive);
+  return n ? "http://127.0.0.1:" + n.api_port : "";
+}
+for (const a of pagesMenu.querySelectorAll("a[data-page]")) {
+  a.onclick = () => {
+    pagesToggle(false);
+    const base = currentNodeBase();
+    if (!base) { toast("Нет запущенных узлов — сначала запустите узел", "err"); return; }
+    openExplorer(base + a.dataset.page);
+  };
+}
+
+function openExplorer(url) {
+  if (!url) { toast("Нет запущенных узлов — сначала запустите узел", "err"); return; }
+  explorerUrl = url;
+  $("#explorer-frame").src = url;
+  $("#explorer-empty").style.display = "none";
+  $("#explorer-url-hint").textContent = url;
+  showTab("explorer");
+}
+
+/* ─────────────────────────── состояния узлов ─────────────────────────── */
+let lastState = { nodes: [], tasks: [] };
+function nodeApiPort(name) {
+  const n = lastState.nodes.find((x) => x.name === name);
+  return n ? n.api_port : null;
+}
+async function loadState() {
+  let j;
+  try { j = await api("/admin/state"); } catch (e) { return; }
+  SERVERIP = j.serverip || SERVERIP;
+  $("#verchip").textContent = "v" + j.version;
+  lastState = j;
+  renderChips(j);
+  fillExplorerTargets(j);
+  refreshLogSources(j);
+}
+function renderChips(j) {
+  const chips = $("#chips");
+  if (!j.nodes.length) {
+    chips.innerHTML = `<div class="nodechip"><span class="dot"></span><span class="nm">узлы не запущены</span>
+      <div class="meta">выберите действие ниже</div></div>`;
+    return;
+  }
+  chips.innerHTML = j.nodes.map((n) => {
+    const s = n.stats || {};
+    const alive = !!n.alive;
+    const h = alive && s.height != null ? `высота ${s.height}` : (alive ? "стартует…" : "остановлен");
+    const role = alive && s.role ? s.role : "";
+    const vt = alive && s.validators_total != null ? `валидаторов ${s.validators_total}` : "";
+    return `<div class="nodechip ${alive ? "alive" : ""}" onclick="selectLog('n:${esc(n.name)}')" title="показать журнал ${esc(n.name)}">
+      <span class="dot"></span><span class="nm">${esc(n.name)}</span>
+      <span class="mono" style="color:var(--faint)">:${n.api_port}</span>
+      <div class="meta">${h}${role ? " · " + esc(role) : ""}${vt ? " · " + vt : ""}</div>
+      <div class="chipbtns">
+        <button class="minibtn" onclick="event.stopPropagation();openExplorer('http://127.0.0.1:${n.api_port}/')">обозреватель</button>
+        <button class="minibtn danger" onclick="event.stopPropagation();stopNode('${esc(n.name)}')">стоп</button>
+      </div>
+    </div>`;
+  }).join("");
+  // задачи (zk-агрегация)
+  for (const t of j.tasks) {
+    if (t.running) {
+      chips.insertAdjacentHTML("beforeend",
+        `<div class="nodechip alive" onclick="selectLog('t:${esc(t.id)}')">
+          <span class="dot"></span><span class="nm">задача ${esc(t.id)}</span>
+          <div class="meta">${esc(t.label)}</div>
+        </div>`);
+    }
+  }
+}
+/* выпадающий список вкладки «Обозреватель»: только реально работающие цели */
+function fillExplorerTargets(j) {
+  const sel = $("#explorer-target");
+  const cur = sel.value;
+  const opts = [];
+  const run = j.nodes.filter((n) => n.alive);
+  if (run.length) {
+    opts.push(`<option value="auto">обозреватель запущенного узла</option>`);
+    for (const n of run) {
+      opts.push(`<option value="http://127.0.0.1:${n.api_port}/">${esc(n.name)} · обозреватель :${n.api_port}</option>`);
+    }
+    const user = run.find((n) => n.name === "user");
+    if (user) opts.push(`<option value="http://127.0.0.1:9000/wallet">user · кошелёк :9000</option>`);
+  } else {
+    opts.push(`<option value="none">узлы не запущены</option>`);
+  }
+  opts.push(`<option value="net">кошелёк сети · сервер ${esc(SERVERIP)}</option>`);
+  sel.innerHTML = opts.join("");
+  if ([...sel.options].some((o) => o.value === cur)) sel.value = cur;
+}
+
+/* ───────────────────────────── журнал ───────────────────────────── */
+let logSource = null;      // "n:n2" | "t:t1"
+let logCursor = 0;
+const LOG_PLACEHOLDER = "журнал пуст — запустите узел";
+
+/* переключение источника лога (селектор «Источник») */
+function selectLogSource(src) {
+  logSource = (src && src !== "-") ? src : null;
+  logCursor = 0;
+  $("#logbox").textContent = LOG_PLACEHOLDER;
+  pollLog();
+}
+function refreshLogSources(j) {
+  const sel = $("#log-src");
+  const items = [];
+  for (const n of j.nodes) items.push([`n:${n.name}`, `узел ${n.name}`]);
+  for (const t of j.tasks) items.push([`t:${t.id}`, `задача ${t.id} — ${t.label}`]);
+  if (!items.length) items.push(["-", "нет источников"]);
+  const cur = logSource;
+  sel.innerHTML = items.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join("");
+  if (cur && items.some(([v]) => v === cur)) { sel.value = cur; logSource = cur; }
+  else { sel.value = items[0][0]; logSource = items[0][0] === "-" ? null : items[0][0]; if (logSource) { logCursor = 0; } }
+}
+function selectLog(src) {
+  logSource = src && src !== "-" ? src : null;
+  const sel = $("#log-src");
+  if ([...sel.options].some((o) => o.value === src)) sel.value = src;
+  selectLogSource(logSource || "-");
+  showTab("panel");
+}
+function clearLogBox() { $("#logbox").textContent = LOG_PLACEHOLDER; logCursor = 0; }
+let logPolling = false;
+async function pollLog() {
+  if (logPolling || !logSource) return;
+  logPolling = true;
+  try {
+    const [kind, name] = [logSource.slice(0, 2), logSource.slice(2)];
+    const path = kind === "n:" ? `/admin/log?name=${encodeURIComponent(name)}&after=${logCursor}`
+                               : `/admin/task_log?name=${encodeURIComponent(name)}&after=${logCursor}`;
+    const j = await api(path);
+    if (j.lines.length) {
+      const box = $("#logbox");
+      if (logCursor === 0 && box.textContent === LOG_PLACEHOLDER) box.textContent = "";
+      box.textContent += j.lines.map((l) => l.replace(/\x1b\[[0-9;]*[A-Za-z]/g, "")).join("\n") + "\n";
+      logCursor = j.next;
+      if ($("#log-follow").checked) box.scrollTop = box.scrollHeight;
+    }
+  } catch (e) { /* узел мог остановиться — не спамим */ }
+  finally { logPolling = false; }
+}
+setInterval(pollLog, 900);
+
+/* ─────────────────── запуск узлов: основной n1 ─────────────────── */
+async function mN1() {
+  let probe = { ip: "", is_server: false };
+  try { probe = await api("/admin/probe_server", {}); } catch (e) {}
+  openModal(`
+    <h3>Запуск узла n1</h3>
+    <p class="msub">Первый валидатор сети. Повторный запуск продолжит цепь;
+       «Сбросить» уводит старую цепь в .bak и начинает заново.</p>
+    <div class="checkline"><input type="checkbox" id="n1-server" ${probe.ip === probe.serverip ? "checked" : ""}>
+      <span>СЕРВЕРНЫЙ РЕЖИМ — узел открыт наружу (0.0.0.0), остальные подключаются к <span class="mono">${esc(probe.serverip)}</span></span></div>
+    <div class="field">
+      <label>Публичный IP этого компьютера</label>
+      <div class="outbox" id="n1-ip">${probe.ip ? esc(probe.ip) + (probe.is_server ? " — совпадает с адресом сервера сети" : " — не совпадает с " + esc(probe.serverip)) : "определить не удалось (нет сети?) — режим задаётся флажком выше"}</div>
+      <button class="btn small quiet" style="margin-top:8px" onclick="reprobeIp()">Проверить ещё раз</button>
+    </div>
+    <div class="field">
+      <label>Ключ валидатора</label>
+      <input id="n1-key" placeholder="сохранённый ключ или демо-ключ 1 (1..10 или 0x + 64 hex)">
+    </div>
+    <div id="n1-vals-block" style="display:none">
+      <div class="field">
+        <label>Ключи остальных валидаторов — по одному на строку</label>
+        <textarea id="n1-vals" placeholder="пустая строка = демо-ключ по номеру (2, 3, …); строка «0» = хватит"></textarea>
+        <div class="hint">Состав сохраняется и применяется при последующих запусках.</div>
+      </div>
+    </div>
+    <div class="checkline"><input type="checkbox" id="n1-fresh">
+      <span>СБРОСИТЬ цепь data-n1 (первый запуск создаёт цепь сам)</span></div>
+    <div class="mbtns">
+      <button class="btn small quiet" onclick="closeModal()">Отмена</button>
+      <button class="btn" id="n1-go">Запустить</button>
+    </div>`);
+  $("#n1-server").onchange = () => {
+    $("#n1-vals-block").style.display = $("#n1-server").checked ? "block" : "none";
+  };
+  $("#n1-vals-block").style.display = $("#n1-server").checked ? "block" : "none";
+  $("#n1-go").onclick = async () => {
+    const vals = $("#n1-vals").value.split("\n").map((s) => s.trim());
+    try {
+      const j = await api("/admin/start", {
+        kind: "n1",
+        key: $("#n1-key").value.trim(),
+        server_mode: $("#n1-server").checked,
+        fresh: $("#n1-fresh").checked,
+        extra_keys: vals,
+      });
+      closeModal();
+      toast("n1 запускается… обозреватель откроется автоматически");
+      waitAndOpen(j.name);
+    } catch (e) { toast(e.message, "err"); }
+  };
+}
+async function reprobeIp() {
+  try {
+    const p = await api("/admin/probe_server", {});
+    $("#n1-ip").textContent = p.ip ? `${p.ip} — ${p.is_server ? "совпадает с адресом сервера сети" : "не совпадает с " + p.serverip}` : "определить не удалось";
+    $("#n1-server").checked = p.is_server;
+    $("#n1-vals-block").style.display = p.is_server ? "block" : "none";
+  } catch (e) { toast(e.message, "err"); }
+}
+
+/* ─────────────── запуск узлов: дополнительный узел ─────────────── */
+async function mExtra() {
+  let probe = { local_n1: false };
+  try { probe = await api("/admin/probe_join", {}); } catch (e) {}
+  openModal(`
+    <h3>Запуск дополнительного узла</h3>
+    <p class="msub">Цель подключения: ${probe.local_n1
+      ? "локальный n1 (127.0.0.1:7000)"
+      : "сервер сети " + esc(SERVERIP)}.</p>
+    <div class="row2">
+      <div class="field">
+        <label>Номер узла</label>
+        <input id="x-num" value="2">
+        <div class="hint">n1 — основной узел, здесь начинаются с n2.</div>
+      </div>
+      <div class="field">
+        <label>Ключ узла</label>
+        <input id="x-key" placeholder="демо-ключ по номеру узла">
+      </div>
+    </div>
+    <div class="checkline"><input type="checkbox" id="x-fresh">
+      <span>СБРОСИТЬ цепь узла (порты: API = 6998 + 2·N)</span></div>
+    <div class="mbtns">
+      <button class="btn small quiet" onclick="closeModal()">Отмена</button>
+      <button class="btn" id="x-go">Запустить</button>
+    </div>`);
+  $("#x-go").onclick = async () => {
+    const num = parseInt($("#x-num").value, 10);
+    if (!(num >= 2)) { toast("Номер узла — число: 2, 3, 4, …", "err"); return; }
+    try {
+      const j = await api("/admin/start", {
+        kind: "extra", num,
+        key: $("#x-key").value.trim(),
+        fresh: $("#x-fresh").checked,
+      });
+      closeModal();
+      toast(`n${num} запускается… обозреватель откроется автоматически`);
+      waitAndOpen(j.name);
+    } catch (e) { toast(e.message, "err"); }
+  };
+}
+
+/* ─────────────── запуск узлов: подключение к сети ─────────────── */
+function mUser() {
+  openModal(`
+    <h3>Подключение к сети</h3>
+    <p class="msub">Реплика сети на портах 9000/9001. Сервер вписан по умолчанию (${esc(SERVERIP)}).
+       Роль ключа — валидатор или пир — определяется при запуске.</p>
+    <div class="field">
+      <label>IP сервера</label>
+      <input id="u-ip" placeholder="${esc(SERVERIP)}">
+      <div class="hint">Оставьте пустым, если не уверены: сервер уже вписан.</div>
+    </div>
+    <div class="field">
+      <label>Ключ (обязательно)</label>
+      <input id="u-key" placeholder="1..10 или 0x + 64 hex-символа">
+    </div>
+    <div class="mbtns">
+      <button class="btn small quiet" id="u-who">Проверить роль</button>
+      <button class="btn small quiet" onclick="closeModal()">Отмена</button>
+      <button class="btn" id="u-go">Подключить</button>
+    </div>`);
+  $("#u-who").onclick = async () => {
+    const ip = $("#u-ip").value.trim() || SERVERIP;
+    try {
+      const j = await api("/admin/whoami", { key: $("#u-key").value.trim(), api: `${ip}:7000` });
+      openOutput("Роль ключа", j.output);
+    } catch (e) { toast(e.message, "err"); }
+  };
+  $("#u-go").onclick = async () => {
+    try {
+      const j = await api("/admin/start", {
+        kind: "user",
+        ip: $("#u-ip").value.trim(),
+        key: $("#u-key").value.trim(),
+      });
+      closeModal();
+      if (j.precheck) openOutput("Роль ключа", j.precheck);
+      toast("user запускается… кошелёк откроется автоматически");
+      waitAndOpen("user", "http://127.0.0.1:9000/wallet");
+    } catch (e) { toast(e.message, "err"); }
+  };
+}
+
+/* ─────────────────── автозапуск обозревателя ─────────────────── */
+async function waitAndOpen(name, fallbackUrl) {
+  for (let i = 0; i < 40; i++) {
+    await new Promise((r) => setTimeout(r, 700));
+    try {
+      const j = await api("/admin/state");
+      const n = j.nodes.find((x) => x.name === name && x.alive && x.stats);
+      if (n) {
+        const url = fallbackUrl || `http://127.0.0.1:${n.api_port}/`;
+        openExplorer(url);
+        toast(`Узел ${name} запущен (высота ${n.stats.height}) — открываю обозреватель`);
+        return;
+      }
+      if (i === 12) toast(`${name}: процесс жив, API ещё поднимается…`);
+    } catch (e) { break; }
+  }
+  toast(`${name}: не дождался ответа API за 30 с — смотрите журнал`, "err");
+}
+
+/* ───────────────────── новый ключ ───────────────────── */
+async function mKeygen() {
+  try {
+    const j = await api("/admin/keygen", {});
+    openModal(`
+      <h3>Новый ключ</h3>
+      <p class="msub">Файл <span class="mono">${esc(j.file)}</span> сохранён рядом с kavery.exe.
+         Скопируйте его в надёжное место.</p>
+      <div class="field"><label>Адрес</label><div class="outbox">${esc(j.address || "—")}</div></div>
+      <div class="field"><label>JSON кошелька</label><div class="outbox">${esc(JSON.stringify(j.json, null, 2))}</div></div>
+      <div class="mbtns">
+        <button class="btn small quiet" onclick="copyText(${JSON.stringify(JSON.stringify(j.json))})">Копировать JSON</button>
+        <button class="btn small quiet" onclick="closeModal()">Закрыть</button>
+      </div>`);
+  } catch (e) { toast(e.message, "err"); }
+}
+function copyText(text) {
+  navigator.clipboard?.writeText(text).then(() => toast("Скопировано"), () => toast("Не удалось скопировать", "err"));
+}
+
+/* ───────────────────── перевод KERY ───────────────────── */
+function mSend() {
+  openModal(`
+    <h3>Перевод KERY</h3>
+    <p class="msub">Подпись выполняется локально вашим ключом. Транзакция попадёт
+       в ближайший блок.</p>
+    <div class="field">
+      <label>API узла</label>
+      <input id="s-api" placeholder="http://127.0.0.1:7000">
+    </div>
+    <div class="row2">
+      <div class="field"><label>Ключ отправителя</label><input id="s-key" placeholder="демо-ключ 1"></div>
+      <div class="field"><label>Комиссия KERY</label><input id="s-fee" value="0.01"></div>
+    </div>
+    <div class="field"><label>Получатель — адрес 0x…</label><input id="s-to" placeholder="0x + 40 hex"></div>
+    <div class="field"><label>Сумма KERY</label><input id="s-amount" placeholder="например 2.5"></div>
+    <div class="mbtns">
+      <button class="btn small quiet" onclick="closeModal()">Отмена</button>
+      <button class="btn" id="s-go">Отправить</button>
+    </div>`);
+  $("#s-go").onclick = async () => {
+    try {
+      const j = await api("/admin/send", {
+        api: $("#s-api").value.trim(),
+        key: $("#s-key").value.trim() || "1",
+        to: $("#s-to").value.trim(),
+        amount: $("#s-amount").value.trim(),
+        fee: $("#s-fee").value.trim(),
+      });
+      openOutput("Перевод отправлен", j.output);
+    } catch (e) { toast(e.message, "err"); }
+  };
+}
+
+/* ───────────────────── zk-агрегация эпохи ───────────────────── */
+function mZk() {
+  openModal(`
+    <h3>ZK-агрегация эпохи</h3>
+    <p class="msub">Эпоха — 20 шагов цепи до высоты N (кратна 20; вершина видна в
+       обозревателе). Задача выполняется фоном, окно закрывать не нужно.</p>
+    <div class="field">
+      <label>Файл цепи</label>
+      <input id="z-chain" placeholder="data-n1/kavery-n1.json">
+    </div>
+    <div class="row2">
+      <div class="field"><label>Высота N (кратно 20)</label><input id="z-height" placeholder="напр. 200"></div>
+      <div class="field"><label>Шагов в чанке</label><input id="z-chunk" value="8"></div>
+    </div>
+    <div class="mbtns">
+      <button class="btn small quiet" onclick="closeModal()">Отмена</button>
+      <button class="btn" id="z-go">Запустить</button>
+    </div>`);
+  $("#z-go").onclick = async () => {
+    try {
+      const j = await api("/admin/zk_batch", {
+        chain: $("#z-chain").value.trim(),
+        height: $("#z-height").value.trim(),
+        chunk: $("#z-chunk").value.trim(),
+      });
+      closeModal();
+      toast(`ZK-агрегация запущена (задача ${j.task}) — прогресс в журнале`);
+      selectLog(`t:${j.task}`);
+    } catch (e) { toast(e.message, "err"); }
+  };
+}
+
+/* ───────────────────── кошелёк и обозреватель ───────────────────── */
+function mExplorer() {
+  const run = lastState.nodes.filter((n) => n.alive);
+  const chips = run.length
+    ? run.map((n) => `<button class="btn small quiet" style="margin:4px" onclick="closeModal();openExplorer('http://127.0.0.1:${n.api_port}/')">${esc(n.name)} · :${n.api_port}</button>`).join("")
+    : `<p class="msub">Запущенных узлов нет — сначала запустите узел.</p>`;
+  openModal(`
+    <h3>Кошелёк и обозреватель</h3>
+    <p class="msub">Открываются во вкладке «Обозреватель», внутри окна приложения.</p>
+    ${chips}
+    <div style="margin-top:10px">
+      <button class="btn small quiet" style="margin:4px" onclick="closeModal();openNetWallet()">кошелёк сети (сервер, локально)</button>
+    </div>
+    <div class="mbtns"><button class="btn small quiet" onclick="closeModal()">Закрыть</button></div>`);
+}
+
+/* ───────────────────── диагностика ───────────────────── */
+function mDiag() {
+  openModal(`
+    <h3>Диагностика</h3>
+    <p class="msub">Состав сети, адреса демо-ключей и роль вашего ключа.</p>
+    <div class="field">
+      <label>Ключ для проверки роли</label>
+      <input id="d-key" placeholder="сохранённый ключ n1 или демо-ключ 1">
+    </div>
+    <div class="mbtns">
+      <button class="btn small quiet" onclick="closeModal()">Отмена</button>
+      <button class="btn" id="d-go">Проверить</button>
+    </div>`);
+  $("#d-go").onclick = async () => {
+    try {
+      const j = await api("/admin/diag", { key: $("#d-key").value.trim() });
+      openOutput("Диагностика", j.output);
+    } catch (e) { toast(e.message, "err"); }
+  };
+}
+
+/* ─────────────── состав валидаторов (голосование 2/3) ─────────────── */
+function mGov() {
+  openModal(`
+    <h3>Состав валидаторов</h3>
+    <p class="msub">Голосование за добавление или вывод валидатора. Нужны подписи
+       2/3 действующего состава. Подпись — строкой gov-sig (0xадрес=подпись)
+       или ключом валидатора: панель подпишет сама.</p>
+    <div class="row2">
+      <div class="field">
+        <label>API работающего узла</label>
+        <input id="g-api" placeholder="127.0.0.1:7000">
+      </div>
+      <div class="field">
+        <label>Действие</label>
+        <select class="ctrl" id="g-mode" style="width:100%">
+          <option value="add">принять валидатора</option>
+          <option value="remove">вывести валидатора</option>
+          <option value="params">изменить параметры комиссий</option>
+        </select>
+      </div>
+    </div>
+    <div class="field" id="g-target-row">
+      <label>Валидатор (ключ или адрес 0x…)</label>
+      <input id="g-target" placeholder="ключ 1..10 / 0x + 64 hex / 0x + 40 hex">
+    </div>
+    <div class="field" id="g-params-row" style="display:none">
+      <label>Параметры комиссий (v1.5.10) — вступают со следующего блока после скрепления gov</label>
+      <div class="row2">
+        <div class="field"><label>база сообщения, нит</label><input id="gp-base" placeholder="10000"></div>
+        <div class="field"><label>за байт, нит</label><input id="gp-perbyte" placeholder="5"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>потолок текста, байт</label><input id="gp-maxbytes" placeholder="1000"></div>
+        <div class="field"><label>сообщений на адрес в блоке</label><input id="gp-maxper" placeholder="10"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>процент перевода, bp (500 = 5 %)</label><input id="gp-pct" placeholder="0"></div>
+        <div class="field"><label>минимум перевода, нит</label><input id="gp-minfee" placeholder="0"></div>
+      </div>
+      <div class="field"><label>вступление с высоты (авто = высота узла + 2)</label><input id="gp-effh" placeholder="авто"></div>
+    </div>
+    <div class="mbtns" style="justify-content:flex-start">
+      <button class="btn small quiet" id="g-list">Показать состав</button>
+      <button class="btn small quiet" id="g-sign">Подписать моим ключом</button>
+    </div>
+    <div class="field">
+      <label>Ключ подписанта — действующего валидатора</label>
+      <input id="g-signer" placeholder="чей ключ голосует — 1..10 или 0x + 64 hex">
+    </div>
+    <div class="field">
+      <label>Подписи (по одной на строку)</label>
+      <textarea id="g-sigs" placeholder="0x…=подпись — или ключ, панель подпишет сама"></textarea>
+    </div>
+    <div class="mbtns">
+      <button class="btn small quiet" onclick="closeModal()">Отмена</button>
+      <button class="btn" id="g-go">Отправить голосование</button>
+    </div>`);
+  const paramsJson = () => {
+    const num = (id, dflt) => {
+      const v = parseInt($(id).value, 10);
+      return Number.isFinite(v) ? v : dflt;
+    };
+    return JSON.stringify({
+      base_fee_nit: num("#gp-base", 10000),
+      fee_per_byte_nit: num("#gp-perbyte", 5),
+      max_text_bytes: num("#gp-maxbytes", 1000),
+      max_per_block_per_addr: num("#gp-maxper", 10),
+      fee_pct_bp: num("#gp-pct", 0),
+      min_fee_nit: num("#gp-minfee", 0),
+      effective_height: num("#gp-effh", 0),
+    });
+  };
+  const govTarget = () =>
+    $("#g-mode").value === "params" ? paramsJson() : $("#g-target").value.trim();
+  // переключение режима: в params показываем форму параметров и подставляем
+  // текущие правила узла + высоту вступления (высота + 2)
+  $("#g-mode").onchange = async () => {
+    const isParams = $("#g-mode").value === "params";
+    $("#g-target-row").style.display = isParams ? "none" : "";
+    $("#g-params-row").style.display = isParams ? "" : "none";
+    if (isParams && !$("#gp-effh").dataset.filled) {
+      try {
+        const api = $("#g-api").value.trim() || "127.0.0.1:7000";
+        const j = await api("/admin/stats_of", { name: api });
+        const s = j.stats || {};
+        const c = s.chat || {};
+        if (!$("#gp-base").value) $("#gp-base").value = c.base_fee_nit ?? "";
+        if (!$("#gp-perbyte").value) $("#gp-perbyte").value = c.fee_per_byte_nit ?? "";
+        if (!$("#gp-maxbytes").value) $("#gp-maxbytes").value = c.max_text_bytes ?? "";
+        if (!$("#gp-maxper").value) $("#gp-maxper").value = c.max_per_block_per_addr ?? "";
+        $("#gp-effh").value = (s.height || 0) + 2;
+        $("#gp-effh").dataset.filled = "1";
+      } catch (e) { /* узел не отвечает — поля останутся пустыми */ }
+    }
+  };
+  $("#g-list").onclick = async () => {
+    try {
+      const api = $("#g-api").value.trim() || "127.0.0.1:7000";
+      const j = await api("/admin/stats_of", { name: api });
+      const s = j.stats;
+      const c = s.chat || {};
+      openOutput(`Состав сети (${api})`,
+        `сейчас валидаторов: ${s.validators_total}\n` +
+        `стартовый состав: ${(s.genesis_validators || []).join(", ")}\n` +
+        `текущий состав: ${(s.validators || []).map((v) => (v.address || v)).join(", ")}\n\n` +
+        `параметры комиссий (с высоты ${c.effective_height}): ` +
+        `база ${c.base_fee_nit} нит + ${c.fee_per_byte_nit}/байт, потолок ${c.max_text_bytes} Б, ` +
+        `антиспам ${c.max_per_block_per_addr}/блок; переводы: ${c.fee_pct_bp} bp + минимум ${c.min_fee_nit} нит` +
+        (s.params_pending ? `\n\nЖДЁТ В МЕМПУЛЕ: ${JSON.stringify(s.params_pending)}` : ""));
+    } catch (e) { toast(e.message, "err"); }
+  };
+  $("#g-sign").onclick = async () => {
+    try {
+      const j = await api("/admin/gov_sig", {
+        mode: $("#g-mode").value,
+        target: govTarget(),
+        key: $("#g-signer").value.trim(),
+      });
+      const ta = $("#g-sigs");
+      ta.value = (ta.value ? ta.value + "\n" : "") + j.sig;
+      toast(`Подписано ${j.address}: gov-sig принята`);
+    } catch (e) { toast(e.message, "err"); }
+  };
+  $("#g-go").onclick = async () => {
+    try {
+      const lines = $("#g-sigs").value.split("\n").map((s) => s.trim()).filter(Boolean);
+      const j = await api("/admin/gov_apply", {
+        api: $("#g-api").value.trim() || "127.0.0.1:7000",
+        mode: $("#g-mode").value,
+        target: govTarget(),
+        sigs: lines,
+      });
+      const isParams = $("#g-mode").value === "params";
+      openOutput(
+        isParams
+          ? "Голосование отправлено — параметры комиссий вступят в силу со следующего блока после скрепления"
+          : "Голосование отправлено — состав сменится в ближайшем блоке (до ~10 с)",
+        j.output || "принято");
+    } catch (e) { toast(e.message, "err"); }
+  };
+}
+
+/* ───────────────────── выход / остановка ───────────────────── */
+async function stopNode(name) {
+  if (!confirm(`Остановить узел ${name}? Цепь сохранится.`)) return;
+  try { await api("/admin/stop", { name }); toast(`Узел ${name} остановлен`); loadState(); }
+  catch (e) { toast(e.message, "err"); }
+}
+async function stopAll() {
+  if (!confirm("Остановить все запущенные узлы? Цепь каждого сохранится.")) return;
+  for (const n of lastState.nodes) {
+    try { await api("/admin/stop", { name: n.name }); } catch (e) {}
+  }
+  toast("Узлы остановлены"); loadState();
+}
+async function exitApp() {
+  if (!confirm("Выйти из приложения? Все узлы будут мягко остановлены, цепь сохранится.")) return;
+  try { await api("/admin/shutdown_app", {}); } catch (e) {}
+  toast("Готово — окно можно закрыть");
+}
+
+/* ───────────────────── вывод в модальном окне ───────────────────── */
+function openOutput(title, text) {
+  openModal(`
+    <h3>${esc(title)}</h3>
+    <div class="outbox" style="margin-top:12px">${esc(text)}</div>
+    <div class="mbtns">
+      <button class="btn small quiet" onclick="copyText(this.closest('.modal').querySelector('.outbox').textContent)">Копировать</button>
+      <button class="btn small quiet" onclick="closeModal()">Закрыть</button>
+    </div>`);
+}
+
+/* ───────────────────── старт ───────────────────── */
+loadState().then(() => {
+  const p = location.port;
+  if (p) $("#panel-port").textContent = p;
+});
+setInterval(loadState, 2000);
+</script>
+</body>
+</html>

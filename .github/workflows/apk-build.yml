@@ -53,14 +53,22 @@ jobs:
           ANDROID_NDK_ROOT: ${{ steps.ndk.outputs.ndk-path }}
         run: bash android_version/scripts/build_so_android.sh
 
-      - name: Assemble APK
+      # Ключ подписи НЕ хранится в git — только GitHub Secrets.
+      - name: Restore signing key (from Secrets)
         env:
-          ANDROID_NDK_ROOT: ${{ steps.ndk.outputs.ndk-path }}
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+        run: |
+          mkdir -p android_version/keystore
+          printf '%s' "$KS_B64" | base64 -d > android_version/keystore/kavery-release.keystore
+          printf '%s' "$KS_PASS" > android_version/keystore/keystore.txt
+
+      - name: Assemble APK
         run: bash android_version/scripts/build_apk.sh
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: kavery-1.5.15.0-apk
-          path: android_version/dist/kavery-1.5.15.0.apk
+          name: kavery-1.5.15.1-apk
+          path: android_version/dist/kavery-1.5.15.1.apk
           if-no-files-found: error

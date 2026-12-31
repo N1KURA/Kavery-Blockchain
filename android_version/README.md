@@ -35,7 +35,7 @@
 | `app-android/` | Java-часть APK: MainActivity / NodeService / NodeBridge + манифест |
 | `scripts/build_so_android.sh` | сборка `libkavery_android.so` для arm64 + armv7 |
 | `scripts/build_apk.sh` | javac → d8 → aapt2 → zipalign → apksigner (без Gradle) |
-| `keystore/` | ключ подписи APK (`keystore.txt` — пароль) |
+| `keystore/` | НЕ хранится в git. Ключ подписи APK лежит в GitHub Secrets репозитория: `ANDROID_KEYSTORE_B64` (base64 keystore) и `ANDROID_KEYSTORE_PASS`. Для локальной сборки положите `kavery-release.keystore` и `keystore.txt` (пароль) в этот каталог вручную. |
 
 APK собирает GitHub Action **APK Build** (`.github/workflows/apk-build.yml`):
 артефакт `kavery-1.5.15.0-apk` в запуске воркфлоу.

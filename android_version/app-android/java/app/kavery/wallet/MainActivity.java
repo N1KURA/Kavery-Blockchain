@@ -19,9 +19,13 @@ import android.widget.Toast;
 /**
  * Kavery Wallet.
  *
- * Первый запуск: экран настройки адреса главного узла (server:7000 API,
- * скан портов 7000..7014 делает ядро). Дальше — кошелёк на WebView
- * (страницы отдаёт сам узел на 127.0.0.1:9000).
+ * Первый запуск: экран настройки адреса главного узла. Дальше — кошелёк на
+ * WebView (страницы отдаёт сам узел на 127.0.0.1:9000, как и в оригинальном
+ * приложении 1.5.x).
+ *
+ * v1.5.15.2: вместо глухого «Не удалось открыть веб-страницу» — экран
+ * диагностики: жив ли узел (NodeBridge), последняя ошибка ядра, кнопки
+ * «Открыть кошелёк» / «Перезапустить узел» / «Сменить адрес».
  */
 public class MainActivity extends Activity {
 
@@ -30,32 +34,113 @@ public class MainActivity extends Activity {
     /** API-порт локального узла (P2P — 9001). */
     public static final int API_PORT = 9000;
 
+    private static final int MODE_SETUP = 0;
+    private static final int MODE_WALLET = 1;
+    private static final int MODE_DIAG = 2;
+
+    private int mode = MODE_SETUP;
+
     private LinearLayout setupView;
     private TextView statusLine;
+    private LinearLayout diagView;
+    private TextView diagLine;
     private WebView web;
-    private boolean walletShown = false;
 
     private final android.os.Handler ui = new android.os.Handler();
+    /** Последняя ошибка загрузки библиотеки ядра (JNI), если есть. */
+    private String libError = "";
+    /** Сколько секунд подряд узел «не живой» (для авто-перехода в диагностику). */
+    private int nodeDownSecs = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
-        String server = prefs().getString(KEY_SERVER, "");
-        if (server.isEmpty()) {
+        if (prefs().getString(KEY_SERVER, "").isEmpty()) {
             showSetup();
         } else {
             showWallet();
         }
+        startNodeService();
+        startWatchdog();
     }
 
     private SharedPreferences prefs() {
         return getSharedPreferences(PREFS, MODE_PRIVATE);
     }
 
+    /** Жив ли узел; false + libError при невозможности загрузить ядро. */
+    private boolean nodeOk() {
+        try {
+            return NodeBridge.isRunning() && NodeBridge.lastError().isEmpty();
+        } catch (Throwable t) {
+            if (libError.isEmpty()) {
+                libError = "библиотека ядра не загрузилась: " + t.getClass().getSimpleName();
+            }
+            return false;
+        }
+    }
+
+    private String nodeError() {
+        if (!libError.isEmpty()) {
+            return libError;
+        }
+        try {
+            return NodeBridge.lastError();
+        } catch (Throwable t) {
+            return t.getClass().getSimpleName();
+        }
+    }
+
+    // ── сторожевой опрос узла раз в 2 с ─────────────────────────────────────
+
+    private void startWatchdog() {
+        ui.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                boolean ok = nodeOk();
+                nodeDownSecs = ok ? 0 : nodeDownSecs + 2;
+                if (mode == MODE_WALLET && nodeDownSecs >= 12) {
+                    showDiag();
+                } else if (mode == MODE_DIAG && ok) {
+                    showWallet();
+                } else if (mode == MODE_SETUP) {
+                    String err = nodeError();
+                    if (statusLine != null) {
+                        statusLine.setText(ok ? "узел запущен, подключаюсь к сети…"
+                                : (err.isEmpty() ? "узел запускается…" : "ошибка: " + err));
+                    }
+                } else if (mode == MODE_DIAG && diagLine != null) {
+                    diagLine.setText(diagText());
+                }
+                ui.postDelayed(this, 2000);
+            }
+        }, 2000);
+    }
+
+    private String diagText() {
+        boolean running;
+        try {
+            running = NodeBridge.isRunning();
+        } catch (Throwable t) {
+            running = false;
+        }
+        StringBuilder b = new StringBuilder();
+        b.append(running ? "узел: работает" : "узел: НЕ работает");
+        String err = nodeError();
+        if (!err.isEmpty()) {
+            b.append("\nошибка: ").append(err);
+        }
+        b.append("\n\nЕсли ошибки нет — проверьте, что главный узел доступен:\n")
+         .append("откройте в браузере телефона http://")
+         .append(prefs().getString(KEY_SERVER, ""))
+         .append(":7000/api/stats — должен прийти JSON.");
+        return b.toString();
+    }
+
     // ── экран настройки ─────────────────────────────────────────────────────
 
     private void showSetup() {
+        mode = MODE_SETUP;
         setupView = new LinearLayout(this);
         setupView.setOrientation(LinearLayout.VERTICAL);
         setupView.setBackgroundColor(Color.rgb(12, 14, 18));
@@ -74,6 +159,10 @@ public class MainActivity extends Activity {
         serverEdit.setSingleLine(true);
         serverEdit.setTextColor(Color.WHITE);
         serverEdit.setHintTextColor(Color.GRAY);
+        String saved = prefs().getString(KEY_SERVER, "");
+        if (!saved.isEmpty()) {
+            serverEdit.setText(saved);
+        }
         setupView.addView(serverEdit);
 
         Button startBtn = new Button(this);
@@ -99,21 +188,6 @@ public class MainActivity extends Activity {
         setupView.addView(statusLine);
 
         setContentView(setupView);
-
-        startNodeService();
-        // статус узла на экране настройки: жив/ошибка
-        ui.postDelayed(new Runnable() {
-            @Override
-            public void run() {
-                if (setupView != null) {
-                    String err = NodeBridge.lastError();
-                    statusLine.setText(err.isEmpty()
-                            ? (NodeBridge.isRunning() ? "узел запущен, подключаюсь к сети…" : "узел запускается…")
-                            : "ошибка: " + err);
-                    ui.postDelayed(this, 2000);
-                }
-            }
-        }, 1500);
     }
 
     private void startNodeService() {
@@ -128,8 +202,10 @@ public class MainActivity extends Activity {
     // ── кошелёк (страницы узла) ─────────────────────────────────────────────
 
     private void showWallet() {
-        walletShown = true;
+        mode = MODE_WALLET;
         setupView = null;
+        diagView = null;
+        nodeDownSecs = 0;
 
         web = new WebView(this);
         WebSettings s = web.getSettings();
@@ -140,12 +216,12 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override
             public void onReceivedError(WebView view, int code, String desc, String url) {
-                // узел ещё не поднялся (запуск/синк) —/boot сам повторит попытку;
-                // перезагружаемся через пару секунд
+                // узел ещё не поднялся (запуск/синк) — перезагружаемся;
+                // если он не поднимается дольше 12 с — сторож покажет диагностику
                 ui.postDelayed(new Runnable() {
                     @Override
                     public void run() {
-                        if (web != null) {
+                        if (mode == MODE_WALLET && web != null) {
                             web.loadUrl("http://127.0.0.1:" + API_PORT + "/dash");
                         }
                     }
@@ -156,21 +232,87 @@ public class MainActivity extends Activity {
         setContentView(web);
     }
 
+    // ── экран диагностики ───────────────────────────────────────────────────
+
+    private void showDiag() {
+        mode = MODE_DIAG;
+        diagView = new LinearLayout(this);
+        diagView.setOrientation(LinearLayout.VERTICAL);
+        diagView.setBackgroundColor(Color.rgb(12, 14, 18));
+        diagView.setGravity(Gravity.CENTER);
+        diagView.setPadding(dp(24), dp(24), dp(24), dp(24));
+
+        TextView title = new TextView(this);
+        title.setText("Kavery — узел не отвечает");
+        title.setTextColor(Color.WHITE);
+        title.setTextSize(18);
+        title.setGravity(Gravity.CENTER);
+        diagView.addView(title, pad(0, dp(0), 0, dp(12)));
+
+        diagLine = new TextView(this);
+        diagLine.setTextColor(Color.rgb(230, 170, 120));
+        diagLine.setTextSize(13);
+        diagView.addView(diagLine);
+        diagLine.setText(diagText());
+
+        Button open = new Button(this);
+        open.setText("Открыть кошелёк");
+        open.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                nodeDownSecs = 0;
+                showWallet();
+            }
+        });
+        diagView.addView(open, pad(dp(0), dp(16), dp(0), dp(4)));
+
+        Button restart = new Button(this);
+        restart.setText("Перезапустить узел");
+        restart.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                try {
+                    NodeBridge.stop();
+                } catch (Throwable ignored) {
+                }
+                startNodeService();
+                nodeDownSecs = 0;
+                showWallet();
+            }
+        });
+        diagView.addView(restart, pad(dp(0), dp(4), dp(0), dp(4)));
+
+        Button change = new Button(this);
+        change.setText("Сменить адрес узла");
+        change.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showSetup();
+            }
+        });
+        diagView.addView(change, pad(dp(0), dp(4), dp(0), dp(0)));
+
+        setContentView(diagView);
+    }
+
+    // ── жизненный цикл ──────────────────────────────────────────────────────
+
     @Override
     protected void onResume() {
         super.onResume();
-        if (web != null) {
+        if (mode == MODE_WALLET && web != null) {
             web.reload();
         }
     }
 
     @Override
     public void onBackPressed() {
-        if (web != null && web.canGoBack()) {
+        if (mode == MODE_WALLET && web != null && web.canGoBack()) {
             web.goBack();
-        } else {
+        } else if (mode == MODE_WALLET) {
             super.onBackPressed();
         }
+        // в диагностике/настройке «назад» ничего не делает — выход по «домой»
     }
 
     @Override

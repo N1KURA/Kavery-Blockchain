@@ -47,11 +47,17 @@ public class NodeService extends Service {
 
         String server = getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE)
                 .getString(MainActivity.KEY_SERVER, "");
-        if (!server.isEmpty() && !NodeBridge.isRunning()) {
-            int rc = NodeBridge.start(getFilesDir().getPath(), server, MainActivity.API_PORT);
-            if (rc == 2) {
-                updateNotification();
+        try {
+            if (!server.isEmpty() && !NodeBridge.isRunning()) {
+                int rc = NodeBridge.start(getFilesDir().getPath(), server, MainActivity.API_PORT);
+                if (rc == 2) {
+                    updateNotification();
+                }
             }
+        } catch (Throwable t) {
+            // UnsatisfiedLinkError и пр.: служба не должна падать циклом —
+            // статус покажет экран диагностики MainActivity
+            android.util.Log.e("kavery", "node start failed", t);
         }
 
         // раз в 5 с обновляем статус в уведомлении (ошибка/высота не критичны,
@@ -95,9 +101,15 @@ public class NodeService extends Service {
         Notification.Builder b =
                 Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CHANNEL_ID)
                                             : new Notification.Builder(this);
+        String status;
+        try {
+            status = NodeBridge.isRunning() ? "Узел работает"
+                    : "Узел: " + (NodeBridge.lastError().isEmpty() ? "запуск…" : NodeBridge.lastError());
+        } catch (Throwable t) {
+            status = "Ядро не загрузилось: " + t.getClass().getSimpleName();
+        }
         b.setContentTitle("Kavery")
-         .setContentText(NodeBridge.isRunning() ? "Узел работает" : "Узел: "
-                 + (NodeBridge.lastError().isEmpty() ? "запуск…" : NodeBridge.lastError()))
+         .setContentText(status)
          .setSmallIcon(android.R.drawable.stat_notify_sync)
          .setOngoing(true);
         return b.build();

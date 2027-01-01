@@ -16,15 +16,15 @@
 #     Secrets (ANDROID_KEYSTORE_B64 / ANDROID_KEYSTORE_PASS);
 #     локально положить вручную.
 #
-# Результат: dist/kavery-1.5.15.1.apk (относительно android_version/)
+# Результат: dist/kavery-1.5.15.2.apk (относительно android_version/)
 set -ex
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 BT="${BUILD_TOOLS:?BUILD_TOOLS не задан}"
 PLATFORM_JAR="${PLATFORM_JAR:?PLATFORM_JAR не задан}"
 
-VERSION_NAME="1.5.15.1"
-VERSION_CODE=176
+VERSION_NAME="1.5.15.2"
+VERSION_CODE=177
 OUT_DIR="$ROOT/dist"
 WORK_DIR="$OUT_DIR/work"
 mkdir -p "$WORK_DIR"
